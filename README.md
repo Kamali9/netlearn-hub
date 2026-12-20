@@ -16,6 +16,9 @@ npm run test:api
 npm run lint
 npm run build
 git status
+git remote add origin https://github.com/Kamali9/netlearn-hub.git
+git remote -v
+git branch -M main
 git add .
 git status
 git commit
