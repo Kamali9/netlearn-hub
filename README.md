@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // npm run dev          --Starts React frontend
 // npm run api          -- Starts backend API
 // npm run test:api     --	Runs API tests
@@ -282,7 +281,3 @@ npm run content:sync -- "D:\\Backups\\content-store.json"
 
 Do not place the admin token in a URL, frontend environment variable, source
 file, or committed script.
-=======
-# netlearn-hub
-learning platform
->>>>>>> c3150c347aad62084bce5a5b79a639b0fc664833
