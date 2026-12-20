@@ -1,0 +1,416 @@
+{
+  "security-concepts": {
+    "Threats": {
+      "brief": "A threat is a potential event or actor that could harm confidentiality, integrity, or availability.",
+      "detail": "Threats include malware, phishing, unauthorized access, theft, service disruption, and human error. Risk is evaluated by the likelihood of a threat and the impact of a successful event. Defenses should prioritize assets and threats based on business impact.",
+      "example": "A fraudulent message that persuades an employee to reveal credentials is a social-engineering threat.",
+      "commands": [],
+      "commandNote": "Threat classification and risk analysis are conceptual; Cisco IOS has no universal command that defines or ranks all threats."
+    },
+    "Vulnerabilities": {
+      "brief": "A vulnerability is a weakness that could allow an unwanted security outcome.",
+      "detail": "Weaknesses may exist in software, device configuration, architecture, processes, or physical controls. Vulnerabilities have no effect until exploited or triggered, and are not the same as a risk. Regular inventories, updates, and configuration reviews help identify and reduce them.",
+      "example": "An internet-facing router left with a known software defect and an unused management service has multiple potential vulnerabilities.",
+      "commands": [
+        {
+          "command": "show ip interface brief",
+          "description": "Review interface and IP status to identify unnecessary or unintended exposure; availability and output vary by platform."
+        },
+        {
+          "command": "show running-config",
+          "description": "Audit configuration for weak or unintended settings from the privileged EXEC prompt; handle the output as sensitive."
+        }
+      ]
+    },
+    "Exploits": {
+      "brief": "An exploit is a method that takes advantage of a vulnerability to gain an unintended result.",
+      "detail": "Exploit activity can lead to unauthorized access, code execution, data disclosure, or denial of service. Patching, secure configuration, network segmentation, and monitored least-privilege access reduce the opportunity to exploit weaknesses. This lesson describes defensive purpose rather than attack procedures.",
+      "example": "A device is protected when it receives a vendor fix and a compensating ACL before a known defect can be abused.",
+      "commands": [],
+      "commandNote": "Exploitation techniques are operational and not appropriate for a defensive command reference; use vendor advisories and platform-supported verification commands instead."
+    },
+    "Mitigation Techniques": {
+      "brief": "Mitigation reduces the likelihood or impact of a security threat.",
+      "detail": "Effective controls include patching, strong authentication, ACLs, encryption, segmentation, endpoint protection, backups, monitoring, and incident response. Controls should be layered and tested, while change and recovery processes limit unintended downtime.",
+      "example": "A router is updated, management is restricted to a dedicated subnet, and AAA logs are collected for later review.",
+      "commands": [
+        {
+          "command": "show running-config",
+          "description": "Review implemented security controls and configuration changes on the local device."
+        },
+        {
+          "command": "show logging",
+          "description": "Check recent security and operational events when the platform has a local logging buffer."
+        }
+      ]
+    }
+  },
+  "security-program": {
+    "User Awareness": {
+      "brief": "User awareness teaches people to recognize security risks and follow safe behaviors.",
+      "detail": "Training should cover suspicious messages, password handling, reporting, device use, and approved data-sharing methods. Short, repeated, role-relevant reminders are generally more effective than one-time presentations.",
+      "example": "An employee verifies an unexpected payment request through a known telephone number and reports the original message.",
+      "commands": [],
+      "commandNote": "User-awareness education is administered through people and policy processes, not a universal Cisco IOS CLI."
+    },
+    "Security Training": {
+      "brief": "Security training gives employees and administrators practical skills for their security responsibilities.",
+      "detail": "Training content should match job roles, from basic incident reporting to secure system administration and incident response. Hands-on exercises should use controlled environments and measure whether participants can apply policy.",
+      "example": "Administrators practice restoring a device from a tested backup and rotating credentials after an incident drill.",
+      "commands": [],
+      "commandNote": "Training delivery and assessment depend on organizational learning tools rather than IOS commands."
+    },
+    "Physical Access Control": {
+      "brief": "Physical access control prevents unauthorized people from reaching devices and facilities.",
+      "detail": "Controls include locked rooms, racks and ports, badge authentication, visitor logs, cameras, guards, and environmental protections. Console and removable-media controls are also important because physical access can bypass some network safeguards.",
+      "example": "A network cabinet requires badge access, and only authorized technicians can connect a laptop to the console.",
+      "commands": [],
+      "commandNote": "Physical access is enforced by facility and hardware controls; verify only local device state through IOS commands."
+    }
+  },
+  "local-passwords": {
+    "Local Passwords": {
+      "brief": "Local passwords are credentials stored on a network device for fallback or direct authentication.",
+      "detail": "Use an encrypted secret for privileged and user authentication, unique accounts when supported, and a documented fallback procedure. Local credentials are useful for recovery, but central AAA normally provides stronger administration and auditing. Password-only files and recovery procedures must be protected.",
+      "example": "An engineer configures a unique local administrator with privilege 15 as the recovery account.",
+      "commands": [
+        {
+          "command": "enable secret <password>",
+          "description": "Set the privileged EXEC secret with local encryption on IOS/IOS XE; replace the placeholder and use the platform-supported type."
+        },
+        {
+          "command": "username <name> privilege 15 secret <password>",
+          "description": "Create a local administrator account and secret; account syntax and privilege support vary by platform."
+        },
+        {
+          "command": "service password-encryption",
+          "description": "Enable reversible masking for selected password fields in configuration output; it does not provide strong cryptographic protection."
+        }
+      ]
+    },
+    "Device Access Verification": {
+      "brief": "Device access verification confirms who can connect, at what privilege level, and how authentication is configured.",
+      "detail": "Review console and VTY login methods, active sessions, privilege assignments, and AAA fallbacks. Test access from an approved workstation rather than assuming configuration order is correct. Treat running configuration and AAA details as sensitive output.",
+      "example": "An administrator verifies that remote login is restricted to AAA administrators and that an approved local fallback remains available.",
+      "commands": [
+        {
+          "command": "show privilege",
+          "description": "Display the current user's privilege level."
+        },
+        {
+          "command": "show users",
+          "description": "List active local and remote sessions where supported."
+        },
+        {
+          "command": "show running-config | section ^line",
+          "description": "Review console and VTY line authentication settings; exact filtering support varies by IOS release."
+        }
+      ]
+    }
+  },
+  "password-policy": {
+    "Password Management": {
+      "brief": "Password management combines secure creation, storage, rotation, and recovery procedures.",
+      "detail": "Users should use unique, randomly generated passwords stored in an approved vault and should not reuse credentials across services. Administrative secrets should be managed with approved inventory and rotation processes. Reset and recovery must verify identity and promptly revoke compromised credentials.",
+      "example": "A network administrator rotates a shared backup account through the vault and updates the approved automation configuration.",
+      "commands": [],
+      "commandNote": "Password lifecycle policy is normally enforced by an identity system or vault; platform support and CLI syntax vary."
+    },
+    "Complexity": {
+      "brief": "Complexity requirements make passwords harder to guess, while length and uniqueness are usually the strongest factors.",
+      "detail": "Reasonable policies prefer long passphrases and block known or reused passwords instead of relying only on character-class rules. Cisco IOS supports different password-length and authentication settings depending on release and feature set, so centralized validation may be required.",
+      "example": "A policy requires at least 12 characters and rejects a reused or commonly guessed passphrase.",
+      "commands": [
+        {
+          "command": "security passwords min-length <length>",
+          "description": "Set the local password minimum length where supported by IOS/IOS XE; available syntax and release support vary."
+        }
+      ]
+    },
+    "MFA": {
+      "brief": "Multi-factor authentication requires two or more independent factors before granting access.",
+      "detail": "Factors can include knowledge, possession, and inherence. MFA is especially important for administrative access and VPN portals because it limits the value of a stolen password. Availability and integration depend on the identity provider and device.",
+      "example": "An administrator enters a password and approves a push notification or TOTP challenge to reach a network-management portal.",
+      "commands": [],
+      "commandNote": "MFA is configured in the identity provider, VPN, or AAA integration; it has no universal Cisco IOS CLI."
+    },
+    "Certificates": {
+      "brief": "Certificates use public-key cryptography and a trusted issuer to authenticate identities.",
+      "detail": "A certificate binds a public key to an identity and is validated using a trusted chain and policy. Device certificates can authenticate routers or users in VPN and management scenarios. Administrators must manage enrollment, validity, revocation, and private-key protection.",
+      "example": "A VPN gateway verifies that a device certificate is signed by the approved enterprise CA and is not expired.",
+      "commands": [
+        {
+          "command": "show crypto pki certificates",
+          "description": "Verify installed certificates, identities, issuers, and validity on IOS/IOS XE platforms with PKI support."
+        },
+        {
+          "command": "show crypto pki trustpoints",
+          "description": "Inspect configured trustpoints and enrollment settings where the feature is available."
+        }
+      ]
+    },
+    "Biometrics": {
+      "brief": "Biometrics authenticate a person using biological or behavioral traits.",
+      "detail": "Fingerprints or facial and voice characteristics may be convenient factors, but templates must be protected and false acceptance or rejection considered. Biometrics are commonly combined with a separate factor and may complement rather than replace password or certificate controls.",
+      "example": "A mobile VPN app uses a device fingerprint to unlock a credential rather than sending the biometric to the VPN server.",
+      "commands": [],
+      "commandNote": "Biometric authentication is handled by the endpoint or identity platform and has no universal IOS command."
+    }
+  },
+  "vpn": {
+    "Remote Access VPN": {
+      "brief": "Remote access VPN provides encrypted, authenticated access for individual users to a private network.",
+      "detail": "A remote client establishes a secure tunnel to a VPN gateway using authentication and modern encryption. Access controls should grant only the networks and services required for the user's role. Common modes include IPsec IKEv2 and SSL/TLS VPN, with platform and license differences.",
+      "example": "An approved laptop connects through the corporate VPN and receives access only to the internal application subnet.",
+      "commands": [
+        {
+          "command": "show crypto ikev2 sa",
+          "description": "Verify active IKEv2 security associations on compatible IOS/IOS XE deployments."
+        },
+        {
+          "command": "show crypto ipsec sa",
+          "description": "Review IPsec tunnel and traffic-security counters on platforms that support IPsec."
+        }
+      ]
+    },
+    "Site-to-site VPN": {
+      "brief": "A site-to-site VPN securely connects multiple networks through an encrypted tunnel.",
+      "detail": "VPN gateways authenticate each other and protect traffic between protected subnets across an untrusted network. Routing, ACL or virtual-interface policies, encryption domains, and keepalive behavior must match at both ends. IPsec/IKEv2 is a common implementation on Cisco routers.",
+      "example": "A branch router and headquarters router exchange private subnet traffic through an IPsec IKEv2 tunnel.",
+      "commands": [
+        {
+          "command": "show crypto ikev2 sa",
+          "description": "Check IKEv2 peer and tunnel state on IOS/IOS XE with IKEv2 support."
+        },
+        {
+          "command": "show crypto ipsec sa",
+          "description": "Verify encrypted and decrypted traffic counters and peer status for IPsec SAs."
+        },
+        {
+          "command": "show crypto isakmp sa",
+          "description": "Check legacy IKEv1 state only on platforms and configurations that use IKEv1."
+        }
+      ]
+    }
+  },
+  "acl": {
+    "Standard ACL": {
+      "brief": "A standard IPv4 ACL filters traffic primarily by source IPv4 address.",
+      "detail": "Standard ACL entries use a source address and wildcard mask, with an implicit deny at the end. Numbered or named ACLs can be applied to interfaces or in routing contexts, but placement should consider that source-based filtering may match many destinations. IOS uses wildcard masks, unlike a subnet mask.",
+      "example": "A standard ACL permits only 10.10.10.0/24 as source traffic entering a line used for routing policy.",
+      "commands": [
+        {
+          "command": "ip access-list standard 10",
+          "description": "Enter named-style configuration for numbered standard ACL 10 on IOS/IOS XE."
+        },
+        {
+          "command": "permit 10.10.10.0 0.0.0.255",
+          "description": "Permit the source subnet using an IOS wildcard mask; add an explicit deny or rely on the implicit deny only after testing."
+        },
+        {
+          "command": "show access-lists 10",
+          "description": "Display configured entries and match counters for ACL 10."
+        }
+      ]
+    },
+    "Extended ACL": {
+      "brief": "An extended IPv4 ACL can filter by source, destination, protocol, and often source or destination port.",
+      "detail": "Extended ACLs provide more precise policy than standard ACLs and are usually placed close to the source for filtering efficiency. Rules are evaluated top-down, so ordering and explicit denies are important. An implicit deny prevents unmatched traffic.",
+      "example": "An ACL permits established TCP traffic toward a server subnet while denying an unapproved management connection.",
+      "commands": [
+        {
+          "command": "ip access-list extended WEB-FILTER",
+          "description": "Create or edit a named extended ACL on IOS/IOS XE."
+        },
+        {
+          "command": "permit tcp 10.10.10.0 0.0.0.255 host 192.0.2.10 eq 443",
+          "description": "Permit HTTPS from the source subnet to one host; syntax and object-group support vary."
+        },
+        {
+          "command": "show access-lists WEB-FILTER",
+          "description": "Verify entry order and match counters for the named ACL."
+        }
+      ]
+    },
+    "ACL Verification": {
+      "brief": "ACL verification confirms correct placement, matching, hit counts, and unintended denials.",
+      "detail": "Review interface direction and rule order, then test with approved traffic and read counters. A packet may also be affected by routing, NAT, or another policy, so verification must include the full forwarding path. Change ACLs carefully because adding an entry is not always additive.",
+      "example": "After applying an ACL, the administrator uses a permitted test host and a denied test host while monitoring hit counters.",
+      "commands": [
+        {
+          "command": "show access-lists",
+          "description": "Display ACL entries and counters on the router or switch."
+        },
+        {
+          "command": "show ip interface <interface>",
+          "description": "Verify inbound and outbound ACL placement on an IPv4 interface; replace the interface placeholder."
+        },
+        {
+          "command": "show running-config interface <interface>",
+          "description": "Review the interface configuration and applied ACL names."
+        }
+      ]
+    }
+  },
+  "layer2-security": {
+    "DHCP Snooping": {
+      "brief": "DHCP snooping distinguishes trusted DHCP sources from untrusted client-facing ports.",
+      "detail": "The switch builds a binding table by observing valid DHCP traffic on untrusted ports and can block forged DHCP replies on the client side. Uplink ports toward DHCP servers or relays should be trusted only when authorized. DHCP snooping commonly supports Dynamic ARP Inspection and IP Source Guard.",
+      "example": "Access ports remain untrusted, while the uplink to the approved DHCP relay is configured as trusted.",
+      "commands": [
+        {
+          "command": "ip dhcp snooping",
+          "description": "Enable DHCP snooping globally on supported Catalyst IOS/IOS XE switches."
+        },
+        {
+          "command": "ip dhcp snooping vlan <vlan-id>",
+          "description": "Enable DHCP snooping for the selected VLAN; replace the placeholder."
+        },
+        {
+          "command": "show ip dhcp snooping binding",
+          "description": "Inspect the learned DHCP binding table on a supported switch."
+        }
+      ]
+    },
+    "Dynamic ARP Inspection": {
+      "brief": "Dynamic ARP Inspection validates ARP packets against trusted bindings before forwarding them.",
+      "detail": "DAI uses the DHCP snooping binding database or configured static bindings to block inconsistent IP-to-MAC mappings on access ports. Trusted uplinks must be limited to authorized devices. Rate limits can protect switch CPU without trusting every client response.",
+      "example": "A host using a different IP address than its DHCP binding is blocked from sending forged ARP replies.",
+      "commands": [
+        {
+          "command": "ip arp inspection vlan <vlan-id>",
+          "description": "Enable DAI for a VLAN on supported Catalyst switches."
+        },
+        {
+          "command": "ip arp inspection trust",
+          "description": "Configure a switch port or uplink as trusted; run in interface configuration mode only on approved uplinks."
+        },
+        {
+          "command": "show ip arp inspection",
+          "description": "Verify DAI configuration and counters on supported platforms."
+        }
+      ]
+    },
+    "Port Security": {
+      "brief": "Port security restricts which MAC addresses may send traffic through a switch port.",
+      "detail": "A port can learn a limited number of addresses or permit configured static addresses, and a violation action controls the response. Sticky learning may simplify deployment but should be combined with saving the configuration. Voice ports, uplinks, and virtualized environments require careful design.",
+      "example": "A user port permits one learned MAC address and shuts down if an unauthorized address appears.",
+      "commands": [
+        {
+          "command": "switchport port-security",
+          "description": "Enable port security on an access switch port; mode and hardware support vary."
+        },
+        {
+          "command": "switchport port-security maximum 1",
+          "description": "Limit the port to one secure MAC address in interface configuration mode."
+        },
+        {
+          "command": "switchport port-security violation restrict",
+          "description": "Drop violating traffic and increment counters while keeping the port operational; alternatives include protect or shutdown."
+        },
+        {
+          "command": "show port-security interface <interface>",
+          "description": "Verify the secure MAC limit, learned addresses, and violation state."
+        }
+      ]
+    }
+  },
+  "aaa": {
+    "Authentication": {
+      "brief": "Authentication verifies the identity of a user or device before granting access.",
+      "detail": "IOS AAA can authenticate administrative login or network access against RADIUS, TACACS+, or a local fallback. TACACS+ is commonly used for device administration, while RADIUS is common for network access. Login server and fallback behavior must be tested before deployment.",
+      "example": "A login request is sent to TACACS+, and a local account is used only when all configured AAA servers are unavailable.",
+      "commands": [
+        {
+          "command": "aaa new-model",
+          "description": "Enable AAA configuration and processing on IOS/IOS XE."
+        },
+        {
+          "command": "aaa authentication login default group radius local",
+          "description": "Authenticate logins through RADIUS, then local fallback; replace RADIUS with TACACS+ or a platform-supported method as required."
+        },
+        {
+          "command": "show aaa servers",
+          "description": "Verify configured AAA server reachability and status."
+        }
+      ]
+    },
+    "Authorization": {
+      "brief": "Authorization determines what an authenticated identity is permitted to do.",
+      "detail": "Authorization can assign privileges, permitted commands, and network attributes after identity verification. It should follow least privilege and should distinguish read-only and configuration roles. Unsupported or unreachable authorization modes need carefully reviewed fallbacks.",
+      "example": "A help-desk account is authorized for view-only commands, while a network engineer receives configuration access.",
+      "commands": [
+        {
+          "command": "aaa authorization exec default group tacacs+ if-authenticated",
+          "description": "Request EXEC authorization from TACACS+ for authenticated users on supported platforms."
+        },
+        {
+          "command": "aaa authorization commands 15 default group tacacs+",
+          "description": "Authorize privilege 15 commands through TACACS+ where supported; availability and syntax vary."
+        },
+        {
+          "command": "show aaa authorization",
+          "description": "Review active AAA authorization state where this diagnostic command is supported."
+        }
+      ]
+    },
+    "Accounting": {
+      "brief": "Accounting records the use of device and network resources for auditing and accountability.",
+      "detail": "Accounting can log login sessions, commands, or service events to RADIUS or TACACS+ servers. Records should include who, what, where, and when, subject to privacy and retention policy. Accounting is normally an audit control rather than an enforcement mechanism.",
+      "example": "The AAA server records the start and stop time of an administrator session and selected configuration commands.",
+      "commands": [
+        {
+          "command": "aaa accounting exec default start-stop group tacacs+",
+          "description": "Record EXEC session starts and stops through TACACS+ on supported IOS/IOS XE devices."
+        },
+        {
+          "command": "aaa accounting commands 15 default start-stop group tacacs+",
+          "description": "Record privileged command activity through TACACS+ where command accounting is supported."
+        },
+        {
+          "command": "show accounting",
+          "description": "Display local accounting configuration or active state where supported."
+        }
+      ]
+    }
+  },
+  "wireless-security": {
+    "WPA": {
+      "brief": "WPA was an early Wi-Fi security standard that introduced stronger per-frame protection than WEP.",
+      "detail": "WPA generally uses TKIP and is designed to provide confidentiality and integrity for older wireless environments. It has known limitations and should be used only when no supported WPA2 or WPA3 option is possible. Modern deployments should retire WPA where practical.",
+      "example": "A legacy-only device may require WPA/TKIP, while all current clients use a newer WLAN profile.",
+      "commands": [],
+      "commandNote": "WPA configuration is exposed through the wireless controller or access-point GUI/CLI; syntax differs by Catalyst 9800, AireOS, and autonomous AP platform."
+    },
+    "WPA2": {
+      "brief": "WPA2 uses AES-CCMP and is available in enterprise 802.1X or PSK configurations.",
+      "detail": "WPA2-Enterprise authenticates users through RADIUS and 802.1X, while WPA2-Personal uses a pre-shared key. Enterprise is preferable for managed organizations because credentials and revocation are individualized. A strong PSK and modern roaming and management features remain important.",
+      "example": "Employees authenticate with company 802.1X credentials, while a separately managed guest WLAN uses controlled access.",
+      "commands": [],
+      "commandNote": "WPA2 profile settings are controller, AP, or operating-system dependent; no universal IOS command defines an enterprise WLAN."
+    },
+    "WPA3": {
+      "brief": "WPA3 adds stronger protection for personal and enterprise Wi-Fi authentication.",
+      "detail": "WPA3-Personal uses SAE to improve password-based authentication, while WPA3-Enterprise provides stronger security options where supported. WPA3 may offer transition or mixed modes for compatibility, but the transitional mode does not provide full protection to every client. Client and infrastructure support should be verified.",
+      "example": "A modern secure WLAN is configured for WPA3-SAE and a separate legacy SSID is retained only for approved compatibility needs.",
+      "commands": [],
+      "commandNote": "WPA3 options depend on hardware, firmware, and controller platform; use the supported wireless GUI or CLI rather than assuming IOS syntax."
+    }
+  },
+  "wlan-security": {
+    "WLAN GUI Configuration": {
+      "brief": "WLAN GUI configuration creates an SSID and applies security, authentication, and policy settings through a wireless interface.",
+      "detail": "Administrators normally define the WLAN name and profile, select the client authentication method, bind an appropriate VLAN or policy, and enable only required security features. Configuration order and menus differ across Catalyst 9800, AireOS, and AP GUIs. Changes should be validated with an approved test client.",
+      "example": "In a controller GUI, an administrator creates the Corporate SSID, selects 802.1X, and maps it to the employee VLAN.",
+      "commands": [],
+      "commandNote": "Use the GUI labels and workflows provided by the specific wireless controller or AP; menu names and versions vary."
+    },
+    "WPA2 PSK": {
+      "brief": "WPA2 PSK protects a WLAN with a shared passphrase and AES-CCMP.",
+      "detail": "All users with the passphrase derive access to the WLAN, so one compromised PSK affects the entire segment. Use a strong, unique key, limit the WLAN to appropriate devices, and rotate or replace it through a controlled process. WPA2-Enterprise is preferable when individual identity and revocation are required.",
+      "example": "A small facility WLAN uses a high-entropy WPA2 PSK and is isolated from production systems.",
+      "commands": [],
+      "commandNote": "WPA2 PSK key creation is performed in the wireless controller/AP GUI or vendor-specific CLI; entering it in a generic IOS prompt will not configure a WLAN."
+    }
+  }
+}

@@ -1,0 +1,132 @@
+
+{
+  "router": {
+    "title": "Routers",
+    "overview": {
+      "definition": "A router is a networking device that connects different networks and forwards packets based on destination IP addresses.",
+      "purpose": "It allows communication between different IP networks.",
+      "realWorldExample": "A home router connects your laptop and mobile phone to the internet."
+    },
+    "classification": {
+      "heading": "Router Classification",
+      "items": [
+        {
+          "name": "Core Router",
+          "description": "Connects major network segments.",
+          "example": "Service provider backbone networks."
+        },
+        {
+          "name": "Edge Router",
+          "description": "Connects an internal network to an external network.",
+          "example": "Enterprise network connected to an ISP."
+        },
+        {
+          "name": "Wireless Router",
+          "description": "Combines routing and wireless access point functionality.",
+          "example": "Home Wi-Fi router."
+        },
+        {
+          "name": "Virtual Router",
+          "description": "Provides routing functionality through software.",
+          "example": "Cloud and virtualized networks."
+        }
+      ]
+    },
+    "working": {
+      "heading": "How Does a Router Work?",
+      "steps": [
+        "Receives a network packet.",
+        "Checks the destination IP address.",
+        "Checks its routing table.",
+        "Selects the best route.",
+        "Forwards the packet."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Router Components",
+        "content": [
+          "CPU",
+          "RAM",
+          "ROM",
+          "NVRAM",
+          "Flash Memory",
+          "Network Interfaces"
+        ]
+      },
+      {
+        "heading": "Routing Types",
+        "content": [
+          "Static Routing",
+          "Dynamic Routing",
+          "Default Routing"
+        ]
+      },
+      {
+        "heading": "Routing Protocols",
+        "content": [
+          "RIP",
+          "OSPF",
+          "EIGRP",
+          "BGP"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "show ip route",
+        "description": "Displays the IPv4 routing table."
+      },
+      {
+        "command": "show ip interface brief",
+        "description": "Displays interface status and IP addresses."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "What is the primary purpose of a router?",
+        "options": [
+          "Connect devices within the same LAN only",
+          "Forward packets between different networks",
+          "Assign MAC addresses",
+          "Convert digital signals"
+        ],
+        "answer": 1,
+        "explanation": "A router forwards packets between IP networks."
+      }
+    ]
+  },
+  "switch": {
+    "title": "Layer 2 and Layer 3 Switches",
+    "overview": {
+      "definition": "A switch connects devices within a network and forwards traffic based on MAC addresses at Layer 2 or IP addresses at Layer 3.",
+      "purpose": "It provides connectivity between network devices.",
+      "realWorldExample": "An office switch connects employee computers, printers and servers."
+    },
+    "classification": {
+      "heading": "Switch Classification",
+      "items": [
+        {
+          "name": "Layer 2 Switch",
+          "description": "Forwards Ethernet frames using MAC addresses.",
+          "example": "Connecting computers in the same VLAN."
+        },
+        {
+          "name": "Layer 3 Switch",
+          "description": "Performs switching and IP routing.",
+          "example": "Routing between VLANs in an enterprise network."
+        },
+        {
+          "name": "Managed Switch",
+          "description": "Supports configurable network management features.",
+          "example": "Enterprise access switch."
+        },
+        {
+          "name": "Unmanaged Switch",
+          "description": "Provides basic plug-and-play connectivity.",
+          "example": "Small home or office network."
+        }
+      ]
+    }
+  }
+}

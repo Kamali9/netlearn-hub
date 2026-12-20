@@ -1,0 +1,418 @@
+{
+  "vlan": {
+    "Access Ports": {
+      "brief": "An access port carries traffic for one data or voice VLAN to an end device.",
+      "detail": "The switch removes or adds an access VLAN tag internally rather than placing standard 802.1Q tags on frames sent to the attached host. Configure the port's VLAN, keep it in access mode, and avoid unnecessary trunk negotiation.",
+      "example": "A PC on GigabitEthernet1/0/10 is assigned to VLAN 20, so frames entering that port are placed in VLAN 20.",
+      "commands": [
+        {"command": "switchport mode access", "description": "Set the interface as a non-trunk access port."},
+        {"command": "switchport access vlan 20", "description": "Assign the port to VLAN 20."},
+        {"command": "show interfaces GigabitEthernet1/0/10 switchport", "description": "Verify the operating mode, access VLAN, and native VLAN."}
+      ]
+    },
+    "Data and Voice VLANs": {
+      "brief": "Separate endpoint data and IP-phone traffic into distinct VLANs.",
+      "detail": "A data VLAN carries ordinary endpoint traffic, while a voice VLAN provides a dedicated policy domain for IP phones and is often paired with QoS marking. Cisco phones can request the voice VLAN and place their attached PCs behind the phone.",
+      "example": "A phone port uses VLAN 30 for voice and VLAN 20 for the PC; the phone marks voice traffic and the PC remains in its data VLAN.",
+      "commands": [
+        {"command": "switchport voice vlan 30", "description": "Configure the access port to advertise and use a voice VLAN."},
+        {"command": "switchport access vlan 20", "description": "Set the data VLAN for the port and its connected PC."},
+        {"command": "show interfaces GigabitEthernet1/0/10 switchport", "description": "Confirm the access and voice VLAN configuration."}
+      ]
+    },
+    "Default VLAN": {
+      "brief": "The default VLAN is VLAN 1 on most Cisco Catalyst switches until explicitly changed.",
+      "detail": "VLAN 1 exists by default and is also commonly the initial management VLAN, but it should not be assumed to be secure or suitable for users. Administrators may shut down unused ports and move management or user traffic to deliberately designed VLANs.",
+      "example": "Unused ports in VLAN 1 should be placed into an inactive unused VLAN instead of remaining available for accidental attachment.",
+      "commands": [
+        {"command": "show vlan brief", "description": "List configured VLANs and the interfaces assigned to each."},
+        {"command": "switchport access vlan 999", "description": "Place an access port into an unused VLAN; VLAN 999 must already be allowed and created."},
+        {"command": "show interfaces trunk", "description": "Check whether VLAN 1 or other VLANs are allowed and active on trunks."}
+      ]
+    },
+    "Inter-VLAN Connectivity": {
+      "brief": "Inter-VLAN routing forwards traffic between IP subnets on different VLANs.",
+      "detail": "Modern campus switches use routed SVI interfaces or Layer 3 routed ports, while traditional designs use router-on-a-stick subinterfaces over a trunk. Each VLAN requires an IP default gateway, routing, and matching subnet configuration.",
+      "example": "VLAN 20 uses 192.0.2.1/24 and VLAN 30 uses 198.51.100.1/24; the Layer 3 switch routes between those SVIs.",
+      "commands": [
+        {"command": "interface vlan 20", "description": "Enter the SVI configuration for VLAN 20."},
+        {"command": "ip address 192.0.2.1 255.255.255.0", "description": "Assign the VLAN gateway address."},
+        {"command": "no switchport", "description": "Convert a physical switch port from Layer 2 switching to a routed interface."},
+        {"command": "show ip route", "description": "Verify connected VLAN routes and routed interface status."}
+      ]
+    }
+  },
+  "trunking": {
+    "Trunk Ports": {
+      "brief": "A trunk port carries multiple VLANs between switches or to network infrastructure devices.",
+      "detail": "Trunk interfaces add 802.1Q tags except for native-VLAN frames and limit forwarding to allowed VLANs. Both ends should agree on encapsulation and should use explicit administrative mode rather than relying on negotiation.",
+      "example": "A switch uplink carries VLANs 20, 30, and 99 but is pruned so VLAN 40 cannot cross the link.",
+      "commands": [
+        {"command": "switchport trunk encapsulation dot1q", "description": "Select 802.1Q encapsulation where the platform supports an encapsulation choice."},
+        {"command": "switchport mode trunk", "description": "Force the interface into trunk mode."},
+        {"command": "switchport trunk allowed vlan 20,30,99", "description": "Restrict the VLANs carried on the trunk."},
+        {"command": "show interfaces trunk", "description": "Verify trunk state, native VLAN, and allowed or active VLANs."}
+      ]
+    },
+    "802.1Q": {
+      "brief": "IEEE 802.1Q identifies VLAN membership by inserting a 4-byte VLAN tag in Ethernet frames.",
+      "detail": "The tag contains a 12-bit VLAN ID, allowing IDs 1 through 4094 in the usual range. 802.1Q supports a common native-VLAN convention, but the native VLAN must match across a trunk and should be separate from user VLANs.",
+      "example": "An 802.1Q frame tagged with VLAN 20 tells the receiver to forward the frame within VLAN 20.",
+      "commands": [
+        {"command": "switchport trunk encapsulation dot1q", "description": "Enable 802.1Q framing on platforms that require encapsulation selection."},
+        {"command": "switchport mode trunk", "description": "Place the interface in trunk mode."},
+        {"command": "show interfaces trunk", "description": "Display the 802.1Q trunk encapsulation and VLAN filtering."}
+      ]
+    },
+    "Native VLAN": {
+      "brief": "The native VLAN carries 802.1Q frames without a VLAN tag.",
+      "detail": "The native VLAN must match on both ends of a trunk to avoid unintended VLAN membership and security issues. An unused dedicated native VLAN is preferable to VLAN 1 or an active user VLAN.",
+      "example": "If both switches set native VLAN 99, untagged 802.1Q traffic is associated with VLAN 99 at each end.",
+      "commands": [
+        {"command": "switchport trunk native vlan 99", "description": "Set the 802.1Q native VLAN on a trunk interface."},
+        {"command": "switchport trunk allowed vlan 20,30,99", "description": "Include the native VLAN explicitly when it needs to traverse the trunk."},
+        {"command": "show interfaces trunk", "description": "Verify native VLAN and VLAN membership on each trunk."}
+      ]
+    }
+  },
+  "discovery-protocols": {
+    "CDP": {
+      "brief": "Cisco Discovery Protocol is a Cisco-proprietary Layer 2 protocol for discovering neighboring Cisco devices.",
+      "detail": "CDP advertisements report neighbor identity, local and remote interfaces, platform, capabilities, IP addressing, and management data. It is not routed and is often disabled on untrusted or externally exposed interfaces.",
+      "example": "show cdp neighbors reveals the connected switch or router name and local and remote interface pairing.",
+      "commands": [
+        {"command": "show cdp neighbors", "description": "List directly connected CDP neighbors and their interfaces."},
+        {"command": "show cdp neighbors detail", "description": "View neighbor capabilities, platform, IP address, and native VLAN details."},
+        {"command": "cdp enable", "description": "Enable CDP on an interface only when CDP is also enabled globally."},
+        {"command": "show cdp interface", "description": "Display CDP status on interfaces."}
+      ]
+    },
+    "LLDP": {
+      "brief": "Link Layer Discovery Protocol is an IEEE-standard neighbor discovery protocol.",
+      "detail": "LLDP allows network devices from multiple vendors to exchange identity and capability information. It commonly advertises management addresses and chassis data and can supply endpoint information such as PoE class or LAN policy.",
+      "example": "An IP phone or switch can use LLDP information to discover the attached device and advertised network policy.",
+      "commands": [
+        {"command": "lldp run", "description": "Enable LLDP globally on supported Cisco IOS/IOS XE devices."},
+        {"command": "lldp transmit", "description": "Allow an interface to send LLDP advertisements."},
+        {"command": "lldp receive", "description": "Allow an interface to receive LLDP advertisements."},
+        {"command": "show lldp neighbors", "description": "List LLDP neighbors discovered through the local interfaces."},
+        {"command": "show lldp neighbors detail", "description": "Display detailed LLDP neighbor and advertised capability information."}
+      ]
+    }
+  },
+  "etherchannel": {
+    "Layer 2 EtherChannel": {
+      "brief": "A Layer 2 EtherChannel bundles physical switch ports into one logical access or trunk link.",
+      "detail": "The bundle increases aggregate bandwidth and provides a failover path while STP treats it as one logical link. Member ports must have consistent speed, duplex, VLAN, and trunk settings.",
+      "example": "Two Gigabit links in Po1 carry VLAN 20 traffic as one Layer 2 logical interface; loss of one member leaves the bundle partially available.",
+      "commands": [
+        {"command": "interface range GigabitEthernet1/0/1-2", "description": "Enter configuration for the physical member interfaces."},
+        {"command": "channel-group 1 mode active", "description": "Create or add members to an EtherChannel using active LACP."},
+        {"command": "interface port-channel 1", "description": "Configure the logical Layer 2 EtherChannel."},
+        {"command": "show etherchannel summary", "description": "Verify bundle status and member roles."}
+      ]
+    },
+    "Layer 3 EtherChannel": {
+      "brief": "A Layer 3 EtherChannel routes IP traffic across a bundle of routed physical ports.",
+      "detail": "The logical port-channel interface is routed rather than switched and can receive an IP address or participate in routing protocols. Cisco platforms may require routed member ports and can differ in supported hashing or deployment limitations.",
+      "example": "A Layer 3 port-channel connects two distribution switches and is assigned a /30 address as a routed uplink.",
+      "commands": [
+        {"command": "interface range GigabitEthernet1/0/1-2", "description": "Select the physical ports to bundle."},
+        {"command": "no switchport", "description": "Convert the member ports to routed interfaces before bundling."},
+        {"command": "channel-group 1 mode active", "description": "Build the routed EtherChannel using LACP."},
+        {"command": "interface port-channel 1", "description": "Configure the routed logical interface."},
+        {"command": "show interfaces port-channel 1", "description": "Verify the routed port-channel state and counters."}
+      ]
+    },
+    "LACP": {
+      "brief": "Link Aggregation Control Protocol dynamically negotiates and maintains an EtherChannel.",
+      "detail": "LACP uses active or passive negotiation and can detect a link's end-to-end availability. Configure compatible modes on each side, use active on at least one side, and keep member settings consistent.",
+      "example": "One switch uses LACP active mode and the peer uses passive mode; both exchange LACP control frames and form the bundle.",
+      "commands": [
+        {"command": "channel-group 1 mode active", "description": "Initiate LACP negotiation for this member port."},
+        {"command": "channel-group 1 mode passive", "description": "Respond to LACP negotiation but wait for the peer to initiate."},
+        {"command": "show lacp neighbor", "description": "Inspect LACP peer information and selected members."},
+        {"command": "show etherchannel summary", "description": "Confirm which member ports are bundled and operational."}
+      ]
+    }
+  },
+  "stp": {
+    "Root Bridge": {
+      "brief": "The root bridge is the STP reference switch from which path costs and port roles are calculated.",
+      "detail": "A switch becomes root based on the lowest bridge ID, combining priority and bridge MAC address. Administrators normally configure a low priority or root-primary macro on the intended root and secondary root.",
+      "example": "Switch A is configured with priority 4096, while Switch B remains at 32768, making A the root bridge in VLAN 20.",
+      "commands": [
+        {"command": "spanning-tree vlan 20 root primary", "description": "Adjust priority to prefer the switch as root for VLAN 20."},
+        {"command": "spanning-tree vlan 20 root secondary", "description": "Configure the switch as a likely backup root for VLAN 20."},
+        {"command": "show spanning-tree vlan 20", "description": "Verify the root bridge ID and local role information."}
+      ]
+    },
+    "Root Port": {
+      "brief": "A non-root switch's root port is the interface offering the lowest-cost path toward the root bridge.",
+      "detail": "Only one root port exists per switch and VLAN or STP instance, and STP forwards traffic on it. Selection uses root path cost, upstream bridge ID, upstream port ID, and local port ID in sequence.",
+      "example": "Switch B chooses the direct link to the root bridge because it has lower root path cost than the indirect link.",
+      "commands": [
+        {"command": "show spanning-tree vlan 20", "description": "Identify the root port and its forwarding state."},
+        {"command": "show spanning-tree interface GigabitEthernet1/0/1", "description": "Inspect the role and state of a specific STP port."},
+        {"command": "spanning-tree vlan 20 cost 4", "description": "Optionally adjust the interface STP cost on supported switches; verify design intent before changing it."}
+      ]
+    },
+    "Port Roles and States": {
+      "brief": "STP assigns forwarding or blocking roles to ports to create a loop-free active topology.",
+      "detail": "Root ports point toward the root, designated ports forward for a segment, and alternate or backup ports provide a replacement path. States progress through disabled, blocking, listening, learning, and forwarding; learning and forwarding send traffic.",
+      "example": "On a redundant link, one switch port becomes designated and forwarding while the other becomes alternate and blocking.",
+      "commands": [
+        {"command": "show spanning-tree vlan 20", "description": "View the root, port roles, port states, and timers for VLAN 20."},
+        {"command": "show spanning-tree summary", "description": "Review STP mode and summary status across instances."},
+        {"command": "show interfaces status", "description": "Correlate STP ports with physical link status."}
+      ]
+    },
+    "PortFast": {
+      "brief": "PortFast moves an access port directly to forwarding for end devices and prevents unnecessary STP delay.",
+      "detail": "PortFast is appropriate only for ports that connect a host or another non-switch endpoint and must not be enabled on a link to another switch. On many Cisco platforms it also enables edge behavior in Rapid STP.",
+      "example": "An IP phone or workstation port uses PortFast so a DHCP exchange begins without a normal STP learning delay.",
+      "commands": [
+        {"command": "spanning-tree portfast", "description": "Enable STP PortFast on an access or edge interface."},
+        {"command": "show spanning-tree interface GigabitEthernet1/0/10 detail", "description": "Verify edge and PortFast behavior on the interface."},
+        {"command": "spanning-tree portfast default", "description": "Optionally enable PortFast globally for access ports on supported platforms; still validate BPDU Guard."}
+      ]
+    },
+    "Root Guard": {
+      "brief": "Root Guard prevents an unexpected switch on a specified port from becoming the STP root.",
+      "detail": "If superior BPDUs arrive on an enabled root-guard port, the switch places the port in root-inconsistent blocking state. The port resumes forwarding when superior BPDUs stop.",
+      "example": "Root Guard on a distribution-to-access uplink protects the designated campus root from a customer switch advertising a better root.",
+      "commands": [
+        {"command": "spanning-tree guard root", "description": "Enable Root Guard on a designated or uplink interface."},
+        {"command": "show spanning-tree inconsistentports", "description": "Identify ports currently blocked by Root Guard or loop protection."},
+        {"command": "show spanning-tree interface GigabitEthernet1/0/1 detail", "description": "Inspect a port's guard state and STP status."}
+      ]
+    },
+    "Loop Guard": {
+      "brief": "Loop Guard prevents alternate or root ports from becoming forwarding if expected BPDUs stop arriving.",
+      "detail": "A port protected by Loop Guard is moved into loop-inconsistent state rather than silently forwarding when its STP peer loses BPDU transmission. It protects against unidirectional links and switches in some failure scenarios.",
+      "example": "A blocked uplink with Loop Guard cannot begin forwarding when an upstream failure prevents it from receiving BPDUs.",
+      "commands": [
+        {"command": "spanning-tree guard loop", "description": "Enable Loop Guard on an interface."},
+        {"command": "spanning-tree loopguard default", "description": "Optionally enable Loop Guard globally on supported platforms."},
+        {"command": "show spanning-tree inconsistentports", "description": "List ports held in loop-inconsistent or other inconsistent states."}
+      ]
+    },
+    "BPDU Filter": {
+      "brief": "BPDU Filter suppresses BPDU processing or transmission on enabled edge ports.",
+      "detail": "Interface-level BPDU Filter prevents a port from sending BPDUs and ignores received BPDUs, creating a strong risk of a loop if a switch is attached. Global behavior differs by platform and is generally safer only as a default on PortFast ports.",
+      "example": "A host edge port configured with BPDU Filter does not exchange STP BPDUs, but it should never connect to another switch.",
+      "commands": [
+        {"command": "spanning-tree bpdufilter enable", "description": "Enable interface BPDU filtering only on a carefully controlled edge interface."},
+        {"command": "show spanning-tree interface GigabitEthernet1/0/10 detail", "description": "Check whether BPDU Filter is active on the interface."},
+        {"command": "show running-config interface GigabitEthernet1/0/10", "description": "Review the interface configuration for edge and filter settings."}
+      ]
+    },
+    "BPDU Guard": {
+      "brief": "BPDU Guard disables a PortFast interface if it unexpectedly receives a BPDU.",
+      "detail": "The errdisable state helps prevent a switch or bridge from being attached accidentally to an edge port. Enable globally for PortFast defaults or on specific interfaces, then recover manually or by an errdisable timer.",
+      "example": "If a user plugs a switch into a PortFast workstation port, BPDU Guard shuts the port down instead of allowing a new STP topology.",
+      "commands": [
+        {"command": "spanning-tree bpduguard enable", "description": "Enable BPDU Guard on a specific PortFast interface."},
+        {"command": "spanning-tree portfast bpduguard default", "description": "Enable BPDU Guard as a default for eligible PortFast interfaces."},
+        {"command": "show interfaces status err-disabled", "description": "List interfaces disabled by BPDU Guard or another errdisable cause."},
+        {"command": "shutdown", "description": "A recovery step may precede no shutdown when an interface is errdisabled, but verify the cause before restoring."},
+        {"command": "no shutdown", "description": "Restore an interface after correcting the connected-device issue and clearing errdisable."}
+      ]
+    }
+  },
+  "wireless-architecture": {
+    "Wireless Architectures": {
+      "brief": "Wireless architectures range from autonomous APs to centrally controlled and cloud-managed designs.",
+      "detail": "Autonomous APs retain local configuration, while centralized architectures place WLAN and client policy in a wireless LAN controller or cloud service. Split-MAC designs offload management and control functions while APs handle real-time 802.11 operations.",
+      "example": "Two Catalyst 9800-managed APs receive WLAN policy centrally and tunnel or locally switch client data according to the configured policy.",
+      "commands": [
+        {"command": "show ap summary", "description": "On supported Cisco wireless controllers, list joined access points."},
+        {"command": "show wireless summary", "description": "On supported Catalyst 9800 controllers, display wireless subsystem status."}
+      ],
+      "commandNote": "Autonomous AP CLIs and controller CLIs differ; AireOS and Catalyst 9800 use platform-specific commands."
+    },
+    "Access Point Modes": {
+      "brief": "AP modes determine whether a radio provides service or performs a specialized monitoring task.",
+      "detail": "Local or flexconnect AP modes provide client access, with flexconnect supporting distributed site data forwarding. Monitor, sniffer, and rogue-detection modes perform security or troubleshooting functions rather than normal client service.",
+      "example": "A local AP on a central controller mode supplies WLAN service, while a monitor AP scans channels for rogue activity.",
+      "commands": [
+        {"command": "show ap name <ap-name> config general", "description": "On supported controllers, inspect an AP's mode and general configuration."},
+        {"command": "show ap summary", "description": "List AP operational status on supported Cisco wireless controllers."}
+      ],
+      "commandNote": "Available AP modes and the exact CLI depend on the AP and controller platform."
+    }
+  },
+  "wlan-infrastructure": {
+    "Access Points": {
+      "brief": "Access points provide 802.11 radio coverage and bridge wireless traffic to the wired network.",
+      "detail": "An AP advertises SSIDs and radios according to controller or local configuration, authenticates or associates clients, and forwards frames toward the LAN. PoE, switched uplinks, and centralized management determine deployment reliability.",
+      "example": "A ceiling AP receives VLAN membership and WLAN policy from the wired network and provides 5 GHz service to clients.",
+      "commands": [
+        {"command": "show ap summary", "description": "Display joined APs on supported wireless controllers."},
+        {"command": "show ap name <ap-name> config general", "description": "Inspect AP configuration on supported controller platforms."},
+        {"command": "show power inline", "description": "Verify PoE allocation on the switch uplink; syntax is platform dependent."}
+      ],
+      "commandNote": "AP discovery, registration, and verification commands vary between autonomous APs and AireOS or Catalyst 9800 controllers."
+    },
+    "WLC": {
+      "brief": "A wireless LAN controller centrally manages APs, WLANs, security, and client policy.",
+      "detail": "The WLC joins and configures APs, coordinates roaming, and applies centralized WLAN policy. Management traffic, control and provisioning traffic, and client data use different logical paths depending on architecture and platform.",
+      "example": "An engineer creates a corporate WLAN once on the WLC so all joined APs broadcast and enforce the same SSID policy.",
+      "commands": [
+        {"command": "show ap summary", "description": "List APs registered to supported Cisco controllers."},
+        {"command": "show wlan summary", "description": "On supported AireOS or Catalyst 9800 systems, review WLAN status; exact syntax varies."},
+        {"command": "show wireless client summary", "description": "Review associated clients on supported Catalyst 9800 controllers."}
+      ],
+      "commandNote": "AireOS and Catalyst 9800 use different configuration and verification CLIs."
+    },
+    "Access and Trunk Ports": {
+      "brief": "AP and WLC switch links use access or trunking according to the traffic the link must carry.",
+      "detail": "An AP management or CAPWAP uplink may be on an access VLAN, or a FlexConnect or locally switched design may require multiple VLANs across a trunk. WLC uplinks commonly trunk management and data VLANs if the platform uses VLAN interfaces.",
+      "example": "An AP access port uses VLAN 50 for management, while a trunk to the WLC carries management and WLAN data VLANs.",
+      "commands": [
+        {"command": "switchport mode access", "description": "Configure a simple AP or infrastructure access link."},
+        {"command": "switchport access vlan 50", "description": "Assign an AP uplink or management VLAN."},
+        {"command": "switchport mode trunk", "description": "Configure a trunk that carries multiple infrastructure or WLAN VLANs."},
+        {"command": "switchport trunk allowed vlan 50,60,70", "description": "Restrict the trunk to required management and WLAN VLANs."}
+      ]
+    },
+    "LAG": {
+      "brief": "EtherChannel LAG combines multiple physical links as a logical uplink for a wireless controller.",
+      "detail": "A WLC LAG presents all distribution links as one logical bundle and simplifies controller uplink and failover behavior, subject to platform support. EtherChannel configuration must match on both peers and is often limited to a single LAG bundle per controller.",
+      "example": "Two controller uplinks form port-channel 1, allowing traffic to continue if one physical link fails.",
+      "commands": [
+        {"command": "channel-group 1 mode on", "description": "Statically bundle physical ports on some controller or switch platforms."},
+        {"command": "show etherchannel summary", "description": "Verify controller or switch EtherChannel member status."},
+        {"command": "show ap summary", "description": "Check AP availability after an uplink or controller LAG change."}
+      ],
+      "commandNote": "LAG support, channel protocol, and configuration vary significantly by wireless controller model and software release."
+    }
+  },
+  "device-management": {
+    "Telnet": {
+      "brief": "Telnet provides remote command-line access in clear text and is unsuitable for untrusted networks.",
+      "detail": "A Telnet session carries credentials and configuration data without encryption. If it is enabled, restrict access with management ACLs and replace it with SSH when the platform supports SSH.",
+      "example": "An obsolete automation tool opens Telnet to a lab switch, but production management uses SSH instead.",
+      "commands": [
+        {"command": "line vty 0 15", "description": "Enter virtual terminal line configuration."},
+        {"command": "transport input telnet", "description": "Allow Telnet on supported IOS/IOS XE VTY lines."},
+        {"command": "access-class MGMT-IN in", "description": "Restrict VTY source addresses with an IPv4 ACL."}
+      ],
+      "commandNote": "Telnet is insecure and may be disabled or unavailable on modern IOS XE images."
+    },
+    "SSH": {
+      "brief": "SSH encrypts remote command-line management for secure administrative access.",
+      "detail": "Configure a hostname and domain name, generate an RSA or EC key, create a local or AAA-based account, and permit SSH on VTY lines. Prefer SSH version 2 and restrict source networks.",
+      "example": "An administrator opens an SSHv2 session from a management workstation whose address matches the VTY ACL.",
+      "commands": [
+        {"command": "hostname SW1", "description": "Set a unique hostname required by SSH key setup."},
+        {"command": "ip domain-name example.local", "description": "Set the domain name used for key generation."},
+        {"command": "crypto key generate rsa", "description": "Generate an RSA key pair; select a sufficiently strong modulus when prompted."},
+        {"command": "ip ssh version 2", "description": "Require SSH protocol version 2 where supported."},
+        {"command": "line vty 0 15", "description": "Enter VTY configuration."},
+        {"command": "transport input ssh", "description": "Allow only SSH on the selected VTY lines."},
+        {"command": "show ip ssh", "description": "Verify SSH configuration and enabled protocol version."}
+      ]
+    },
+    "HTTP and HTTPS": {
+      "brief": "HTTP and HTTPS expose web-based management, with HTTPS providing encryption.",
+      "detail": "A management web server may provide a GUI or API for a platform. Disable unencrypted HTTP, enable HTTPS and a valid certificate if supported, and restrict management access with ACLs.",
+      "example": "A Catalyst switch serves an encrypted management GUI only to the management subnet on TCP 443.",
+      "commands": [
+        {"command": "ip http secure-server", "description": "Enable HTTPS for a management HTTP server on supported IOS/IOS XE devices."},
+        {"command": "no ip http server", "description": "Disable clear-text HTTP management."},
+        {"command": "show ip http server status", "description": "Display HTTP and HTTPS server status where supported."}
+      ],
+      "commandNote": "Web GUI and REST API access vary greatly by platform, licensing, and software release."
+    },
+    "Console": {
+      "brief": "The console is local, out-of-band management access through a serial or USB-to-console connection.",
+      "detail": "Console access remains available during network outages and is useful for initial configuration or recovery. Protect the console with authentication and configure timeouts, while retaining an emergency recovery plan.",
+      "example": "An engineer uses a console cable to recover a switch whose management address is unreachable.",
+      "commands": [
+        {"command": "line console 0", "description": "Enter console line configuration."},
+        {"command": "login local", "description": "Require a local username and password."},
+        {"command": "exec-timeout 10 0", "description": "Set the console session timeout to 10 minutes."},
+        {"command": "show line console 0", "description": "View console line status and settings."}
+      ]
+    },
+    "TACACS+": {
+      "brief": "TACACS+ provides centralized device authentication, command authorization, and accounting.",
+      "detail": "The protocol separates authentication, authorization, and accounting and is commonly used to control privileged Cisco CLI access. It uses TCP 49 and should connect through a protected management network.",
+      "example": "A network engineer signs in through a TACACS+ server, receives privilege level 15, and has privileged commands recorded in accounting.",
+      "commands": [
+        {"command": "tacacs server TACACS1", "description": "Enter configuration mode for a named TACACS+ server."},
+        {"command": "address ipv4 192.0.2.10", "description": "Set the server address in named-server configuration."},
+        {"command": "key <shared-secret>", "description": "Configure the shared key in a protected configuration context."},
+        {"command": "aaa authentication login default group tacacs+ local", "description": "Use TACACS+ login authentication with a local fallback."},
+        {"command": "aaa authorization exec default group tacacs+ local", "description": "Authorize shell privilege and provide a local fallback."}
+      ],
+      "commandNote": "Exact named-server and AAA syntax can vary across IOS/IOS XE releases."
+    },
+    "RADIUS": {
+      "brief": "RADIUS provides centralized authentication and authorization, often for users and network access.",
+      "detail": "RADIUS is commonly used for IEEE 802.1X and VPN or administrative access, combining authentication and authorization in UDP-based exchanges. It is less granular than TACACS+ for device command authorization.",
+      "example": "A wired 802.1X supplicant authenticates to the switch, which forwards credentials to a RADIUS server for policy and VLAN assignment.",
+      "commands": [
+        {"command": "radius server RADIUS1", "description": "Enter configuration mode for a named RADIUS server."},
+        {"command": "address ipv4 192.0.2.20 auth-port 1812 acct-port 1813", "description": "Configure authentication and accounting ports."},
+        {"command": "key <shared-secret>", "description": "Configure the RADIUS shared secret."},
+        {"command": "aaa authentication dot1x default group radius", "description": "Use RADIUS for 802.1X authentication."},
+        {"command": "show radius statistics", "description": "Review RADIUS packet counters and failures."}
+      ]
+    },
+    "Cloud Management": {
+      "brief": "Cloud management provides remote monitoring and configuration through a vendor-hosted or cloud-operated platform.",
+      "detail": "Devices connect outbound to a cloud service or controller and receive inventory, monitoring, and policy updates. Security depends on strong identity, secure telemetry, account controls, and clear on-premises fallback behavior.",
+      "example": "A Meraki or cloud-managed Catalyst deployment is monitored through a dashboard while the switch still forwards local traffic if cloud connectivity changes.",
+      "commands": [
+        {"command": "show clock", "description": "Verify local time because cloud identity and certificates often depend on accurate time."},
+        {"command": "show management api-service", "description": "Check a platform's cloud or API management service only if the command exists on that model."},
+        {"command": "show logging", "description": "Review local logs for connectivity, authentication, or controller errors."}
+      ],
+      "commandNote": "Cloud onboarding and management CLIs are vendor-, model-, and service-specific; use the platform dashboard when no universal CLI exists."
+    }
+  },
+  "wlan-configuration": {
+    "WLAN Creation": {
+      "brief": "A WLAN is a named wireless service that maps an SSID to a policy and usually a VLAN or forwarding profile.",
+      "detail": "Creation includes the network name, profile and policy names, security, and VLAN or local switching behavior. The WLAN is then enabled on selected radios or AP groups according to controller policy.",
+      "example": "The SSID Corporate uses an employee security policy and places authenticated clients in VLAN 60.",
+      "commands": [
+        {"command": "show wlan summary", "description": "On supported controllers, list configured WLANs and enabled status."},
+        {"command": "show wlan <wlan-name>", "description": "Inspect the SSID, security, VLAN, and policy settings on supported platforms."}
+      ],
+      "commandNote": "WLAN creation syntax differs between AireOS, Catalyst 9800, autonomous APs, and cloud platforms."
+    },
+    "Security Settings": {
+      "brief": "Wireless security settings control association, authentication, encryption, and key lifecycle.",
+      "detail": "Common enterprise choices are WPA2/WPA3 with 802.1X and a RADIUS server, while personal modes use a pre-shared key. Verify suite, PMF, 802.1X fallbacks, and guest or certificate requirements for the target client population.",
+      "example": "A corporate WLAN uses WPA2-Enterprise, 802.1X, and AES; a guest WLAN uses a separate captive-portal policy.",
+      "commands": [
+        {"command": "show wlan <wlan-name>", "description": "Verify WLAN security mode and related policy on a supported controller."},
+        {"command": "show wireless client mac-address <client-mac>", "description": "Inspect client authentication and security status on supported Catalyst 9800 controllers."}
+      ],
+      "commandNote": "Security profiles and suite names vary by controller platform and firmware release."
+    },
+    "QoS Profiles": {
+      "brief": "QoS profiles classify and prioritize wireless traffic to protect latency-sensitive applications.",
+      "detail": "Profiles can mark voice or video traffic and apply bandwidth or admission policies across WLANs or APs. Wireless airtime scheduling and wired trust must align so markings survive to the LAN.",
+      "example": "A voice WLAN receives a high-priority QoS profile and its DSCP markings are trusted across the switch uplink.",
+      "commands": [
+        {"command": "show policy-map interface <interface>", "description": "Review wired interface QoS policy and counters on IOS/IOS XE."},
+        {"command": "show class-map", "description": "Inspect configured traffic classes used by wired or wireless policy."}
+      ],
+      "commandNote": "Controller WLAN QoS profiles use platform-specific names and settings; verify support on the AP and WLC release."
+    },
+    "Advanced Settings": {
+      "brief": "Advanced WLAN settings tune behavior for roaming, band steering, timers, and client management.",
+      "detail": "Options can include 802.11r fast roaming, 802.11k/v assistance, band selection, session timers, load balancing, broadcast settings, and rate limiting. Only enable features needed by the supported client population and validate them before global deployment.",
+      "example": "A campus WLAN enables 802.11k/v for supported clients while retaining a conservative minimum data rate and explicit session timeout.",
+      "commands": [
+        {"command": "show wlan <wlan-name>", "description": "Review advanced WLAN settings supported by the controller release."},
+        {"command": "show wireless client roaming history", "description": "Inspect client roaming events on supported Catalyst 9800 controllers."}
+      ],
+      "commandNote": "Advanced feature names, availability, and configuration syntax vary by platform and software release."
+    }
+  }
+}

@@ -1,0 +1,1585 @@
+{
+  "network-components": {
+    "overview": "Network components are endpoints, infrastructure devices, and the media that carries traffic. Their roles determine how frames and packets move through a network.",
+    "concepts": {
+      "Routers": {
+        "brief": "Connect separate IP networks and forward packets using routing information.",
+        "detail": "A router examines the destination IP address, chooses a route from its routing table, and forwards the packet to the next hop or outgoing interface. Routers commonly act as LAN gateways and connect sites or networks.",
+        "commands": [
+          {
+            "command": "show ip route",
+            "description": "Inspect IPv4 routes and the selected next hop."
+          },
+          {
+            "command": "show ip interface brief",
+            "description": "Check interface addresses and status."
+          }
+        ],
+        "lessonId": "router"
+      },
+      "Layer 2 and Layer 3 Switches": {
+        "brief": "Layer 2 switches forward Ethernet frames; Layer 3 switches can also route IP packets.",
+        "detail": "A Layer 2 switch learns source MAC addresses and forwards frames within VLANs. A Layer 3 switch adds routing between IP networks or VLANs, often at campus access or distribution layers.",
+        "commands": [
+          {
+            "command": "show mac address-table",
+            "description": "Inspect learned MAC addresses and VLANs."
+          },
+          {
+            "command": "show vlan brief",
+            "description": "Verify VLANs configured on a Catalyst switch."
+          }
+        ],
+        "lessonId": "switch"
+      },
+      "Next-generation Firewalls and IPS": {
+        "brief": "Inspect and control traffic using security policy; an IPS also detects and blocks suspicious activity.",
+        "detail": "Next-generation firewalls can combine stateful filtering with application-aware controls. An intrusion prevention system analyzes traffic for known or suspicious patterns and applies configured prevention actions.",
+        "commands": [
+          {
+            "command": "show access-lists",
+            "description": "Review ACLs on Cisco IOS/IOS XE devices; firewall policy commands vary by vendor."
+          },
+          {
+            "command": "show logging",
+            "description": "Review available device security and system messages."
+          }
+        ],
+        "commandNote": "Firewall and IPS policy commands vary by platform; use the vendor's management interface and documentation."
+      },
+      "Access Points": {
+        "brief": "Bridge wireless clients onto a wired LAN and provide Wi-Fi radio coverage.",
+        "detail": "An access point advertises one or more SSIDs, handles 802.11 client association, and forwards client traffic into the wired network. In controller-based designs, a wireless LAN controller manages AP configuration and policy.",
+        "commands": [
+          {
+            "command": "show ap summary",
+            "description": "On supported Cisco wireless controllers, list joined access points."
+          },
+          {
+            "command": "show wireless client summary",
+            "description": "On supported Catalyst controllers, inspect associated wireless clients."
+          }
+        ],
+        "commandNote": "Wireless controller commands differ between AireOS and Catalyst 9800 platforms."
+      },
+      "Controllers": {
+        "brief": "Centrally manage access points, WLAN policy, and wireless client services.",
+        "detail": "A wireless LAN controller coordinates AP configuration, SSIDs, security, roaming, and client policy. Controller-based management centralizes operations, while autonomous APs manage more locally.",
+        "commands": [
+          {
+            "command": "show wireless summary",
+            "description": "On supported Catalyst 9800 controllers, display wireless subsystem status."
+          },
+          {
+            "command": "show ap summary",
+            "description": "List APs joined to supported Cisco controllers."
+          }
+        ],
+        "commandNote": "Commands are controller-platform specific; verify syntax for the installed controller release."
+      },
+      "Endpoints": {
+        "brief": "Devices at the edge of a network that originate or consume network traffic.",
+        "detail": "Endpoints include laptops, phones, printers, cameras, and IoT devices. They need working interface, IP address, default gateway, and name-resolution settings to communicate.",
+        "commands": [
+          {
+            "command": "ipconfig /all",
+            "description": "Windows: display addresses, gateway, and DNS settings."
+          },
+          {
+            "command": "ip addr && ip route",
+            "description": "Linux: display interface addresses and routes."
+          }
+        ]
+      },
+      "Servers": {
+        "brief": "Provide shared applications, data, and network services to clients.",
+        "detail": "Servers may provide DNS, DHCP, file, web, authentication, or application services. They can be physical or virtual and are normally placed in secured, managed network segments.",
+        "commands": [
+          {
+            "command": "ipconfig /all",
+            "description": "Windows Server: inspect addresses, gateway, and DNS settings."
+          },
+          {
+            "command": "ip addr && ip route",
+            "description": "Linux: inspect interface addresses and routes."
+          }
+        ]
+      },
+      "Power over Ethernet (PoE)": {
+        "brief": "Deliver electrical power and Ethernet data over the same twisted-pair cable.",
+        "detail": "A PoE-capable switch port supplies power to a powered device such as an AP, IP phone, or camera. Available power depends on the switch budget, port standard, cable, and connected device.",
+        "commands": [
+          {
+            "command": "show power inline",
+            "description": "Review PoE status and power allocation on supported Cisco switches."
+          },
+          {
+            "command": "show power inline <interface>",
+            "description": "Inspect PoE status for a particular switch port."
+          }
+        ],
+        "commandNote": "PoE command availability and output vary by switch model."
+      }
+    }
+  },
+  "network-topologies": {
+    "overview": "Topology describes how network devices and links are arranged. Physical topology shows cabling; logical topology shows how traffic and network roles are organized.",
+    "concepts": {
+      "Two-tier Architecture": {
+        "brief": "Combines the campus access and distribution/core roles into two network layers.",
+        "detail": "A two-tier or collapsed-core design is common in smaller campuses. Access switches connect endpoints, while a combined distribution/core layer aggregates access and provides Layer 3 services.",
+        "commands": [
+          {
+            "command": "show cdp neighbors detail",
+            "description": "View directly connected Cisco devices."
+          },
+          {
+            "command": "show lldp neighbors detail",
+            "description": "View neighbors discovered with LLDP."
+          }
+        ]
+      },
+      "Three-tier Architecture": {
+        "brief": "Separates a campus into access, distribution, and core layers.",
+        "detail": "The access layer connects users and devices, the distribution layer applies policy and aggregates access, and the core layer provides fast resilient transport between distribution blocks.",
+        "commands": [
+          {
+            "command": "show cdp neighbors detail",
+            "description": "View directly connected Cisco devices."
+          },
+          {
+            "command": "show lldp neighbors detail",
+            "description": "View neighbors discovered with LLDP."
+          }
+        ]
+      },
+      "Spine-leaf Architecture": {
+        "brief": "Uses leaf switches for endpoints and spine switches for predictable, redundant fabric paths.",
+        "detail": "Each leaf connects to every spine, creating multiple equal-cost paths through the fabric. This topology is common in data centers and supports scalable east-west traffic.",
+        "commands": [
+          {
+            "command": "show cdp neighbors detail",
+            "description": "View directly connected Cisco devices."
+          },
+          {
+            "command": "show lldp neighbors detail",
+            "description": "View neighbors discovered with LLDP."
+          }
+        ]
+      },
+      "WAN": {
+        "brief": "Connects geographically separated sites over provider or organization-managed links.",
+        "detail": "A WAN uses technologies such as leased circuits, broadband, cellular, or VPN overlays to carry traffic between branches, data centers, and cloud services.",
+        "commands": [
+          {
+            "command": "show ip route",
+            "description": "Inspect routes toward remote networks."
+          },
+          {
+            "command": "show interfaces <interface>",
+            "description": "Check the state and counters of a WAN-facing interface."
+          }
+        ]
+      },
+      "SOHO": {
+        "brief": "A small-office/home-office network combines a few local devices with Internet access.",
+        "detail": "SOHO designs commonly use an integrated wireless router for LAN switching, Wi-Fi, routing, DHCP, and basic firewalling. Simplicity is balanced against limited scale and redundancy.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "On Cisco IOS/IOS XE routers, inspect interface status and addresses."
+          },
+          {
+            "command": "show ip route",
+            "description": "Inspect routes on supported Cisco routers."
+          }
+        ]
+      },
+      "On-premises and Cloud": {
+        "brief": "On-premises services run in locally managed infrastructure; cloud services run on provider infrastructure.",
+        "detail": "Organizations often connect on-premises networks to public or private cloud networks using VPNs or dedicated links. Addressing, routing, security policy, and service ownership must be planned across both environments.",
+        "commands": [
+          {
+            "command": "show ip route",
+            "description": "Inspect local routes toward a cloud or VPN connection."
+          },
+          {
+            "command": "show interfaces <interface>",
+            "description": "Check the local link used for cloud connectivity."
+          }
+        ]
+      }
+    }
+  },
+  "cabling": {
+    "overview": "Physical interfaces and media define how devices connect and the distance, bandwidth, and environmental limits of each link.",
+    "concepts": {
+      "Single-mode Fiber": {
+        "brief": "Fiber that carries light through a small core, typically used for longer-distance links.",
+        "detail": "Single-mode fiber supports long campus, metro, and provider links when paired with compatible optics. The transceiver wavelength, connector, fiber type, and link budget must match at both ends.",
+        "commands": [
+          {
+            "command": "show interfaces transceiver detail",
+            "description": "Inspect optical transceiver information on supported Cisco platforms."
+          },
+          {
+            "command": "show interfaces <interface>",
+            "description": "Check optical link state and interface counters."
+          }
+        ],
+        "commandNote": "Transceiver diagnostic commands depend on the platform and installed optics."
+      },
+      "Multimode Fiber": {
+        "brief": "Fiber with a larger core that carries multiple light paths and is generally used for shorter links.",
+        "detail": "Multimode fiber is common inside buildings and data centers. Reach depends on the fiber grade, data rate, and matched multimode transceivers at both ends.",
+        "commands": [
+          {
+            "command": "show interfaces transceiver detail",
+            "description": "Inspect optical transceiver information on supported Cisco platforms."
+          },
+          {
+            "command": "show interfaces <interface>",
+            "description": "Check link state and interface counters."
+          }
+        ],
+        "commandNote": "Use compatible optics and verify the supported reach for the exact fiber and transceiver."
+      },
+      "Copper Cables": {
+        "brief": "Twisted-pair copper carries Ethernet signals over short runs, commonly to endpoint access ports.",
+        "detail": "Copper Ethernet cabling is subject to cable category, length, termination, interference, and pair integrity. Damaged or incorrectly terminated cables can cause link failures or errors.",
+        "commands": [
+          {
+            "command": "show interfaces <interface>",
+            "description": "Inspect link state, negotiated speed, duplex, and errors."
+          },
+          {
+            "command": "show interfaces status",
+            "description": "Review port status and media on supported Catalyst switches."
+          }
+        ]
+      },
+      "Ethernet Shared Media": {
+        "brief": "A shared Ethernet segment lets multiple devices contend for the same transmission medium.",
+        "detail": "Legacy shared half-duplex Ethernet used collision detection and a shared collision domain. Modern switched full-duplex links avoid this shared-medium behavior.",
+        "commands": [
+          {
+            "command": "show interfaces <interface>",
+            "description": "Review duplex and collision counters where supported."
+          },
+          {
+            "command": "show interfaces counters errors",
+            "description": "Inspect errors on supported switching platforms."
+          }
+        ]
+      },
+      "Point-to-point Connections": {
+        "brief": "A dedicated link directly connects two network endpoints.",
+        "detail": "Point-to-point links simplify ownership and forwarding compared with shared segments. They are used for router links, WAN circuits, and switch uplinks.",
+        "commands": [
+          {
+            "command": "show interfaces <interface>",
+            "description": "Verify operational state, speed, duplex, and errors."
+          },
+          {
+            "command": "show cdp neighbors detail",
+            "description": "Confirm a directly connected Cisco neighbor when CDP is enabled."
+          }
+        ]
+      }
+    }
+  },
+  "interface-issues": {
+    "overview": "Interface problems can result from media faults, configuration mismatches, congestion, or physical-layer errors.",
+    "concepts": {
+      "Collisions": {
+        "brief": "Ethernet collisions occur when devices transmit simultaneously on a shared half-duplex segment.",
+        "detail": "Collisions are expected only in legacy shared half-duplex Ethernet. On modern full-duplex switched links, collision counters should not continually increase; rising counts can indicate a duplex or physical issue.",
+        "commands": [
+          {
+            "command": "show interfaces <interface>",
+            "description": "Inspect link state, counters, speed, and duplex."
+          },
+          {
+            "command": "show interfaces counters errors",
+            "description": "Check interface error counters on supported switches."
+          }
+        ]
+      },
+      "Interface Errors": {
+        "brief": "Error counters record problems such as CRC, frame, input, or output errors.",
+        "detail": "Check whether counters are increasing over time and compare both ends of a link. CRC errors often point to cabling, interference, optics, or a faulty interface rather than an IP-layer issue.",
+        "commands": [
+          {
+            "command": "show interfaces <interface>",
+            "description": "Inspect link state, counters, speed, and duplex."
+          },
+          {
+            "command": "show interfaces counters errors",
+            "description": "Check interface error counters on supported switches."
+          }
+        ]
+      },
+      "Duplex Mismatch": {
+        "brief": "A duplex mismatch occurs when the two ends of an Ethernet link use different duplex settings.",
+        "detail": "One end may operate full duplex while the other uses half duplex, causing poor throughput, late collisions, and errors. Use matching settings or reliable auto-negotiation on both ends.",
+        "commands": [
+          {
+            "command": "show interfaces <interface>",
+            "description": "Inspect link state, counters, speed, and duplex."
+          },
+          {
+            "command": "show interfaces counters errors",
+            "description": "Check interface error counters on supported switches."
+          }
+        ]
+      },
+      "Speed Mismatch": {
+        "brief": "A speed mismatch occurs when connected interfaces do not negotiate or use compatible link speeds.",
+        "detail": "A mismatch may prevent the link from coming up or cause a lower-than-expected rate. Check both device settings, transceiver support, and cable capability before changing configuration.",
+        "commands": [
+          {
+            "command": "show interfaces <interface>",
+            "description": "Inspect link state, counters, speed, and duplex."
+          },
+          {
+            "command": "show interfaces counters errors",
+            "description": "Check interface error counters on supported switches."
+          }
+        ]
+      }
+    }
+  },
+  "tcp-udp": {
+    "overview": "TCP and UDP are transport-layer protocols that use port numbers to deliver application traffic between processes.",
+    "concepts": {
+      "TCP": {
+        "brief": "A connection-oriented transport that provides ordered, reliable byte-stream delivery.",
+        "detail": "TCP establishes a connection, acknowledges received data, retransmits missing segments, and performs flow and congestion control. Applications commonly use it when reliable ordered delivery is required.",
+        "commands": [
+          {
+            "command": "netstat -ano",
+            "description": "Windows: list TCP connections and owning process IDs."
+          },
+          {
+            "command": "ss -tn",
+            "description": "Linux: list TCP sockets."
+          }
+        ],
+        "commandNote": "These are endpoint operating-system commands, not Cisco IOS commands."
+      },
+      "UDP": {
+        "brief": "A connectionless transport that sends datagrams without built-in delivery guarantees.",
+        "detail": "UDP has lower protocol overhead than TCP and does not provide retransmission or ordering. Applications such as DNS, voice, and some streaming or control protocols handle loss and timing at their own layer.",
+        "commands": [
+          {
+            "command": "netstat -ano",
+            "description": "Windows: inspect UDP endpoints and process IDs."
+          },
+          {
+            "command": "ss -un",
+            "description": "Linux: list UDP sockets."
+          }
+        ],
+        "commandNote": "These are endpoint operating-system commands, not Cisco IOS commands."
+      },
+      "Connection-oriented vs Connectionless": {
+        "brief": "Connection-oriented transports establish state; connectionless transports send independent datagrams.",
+        "detail": "TCP maintains connection state and supports reliable ordered delivery. UDP does not establish a transport connection and leaves reliability, if needed, to the application.",
+        "commands": [
+          {
+            "command": "netstat -ano",
+            "description": "Windows: inspect active TCP connections and UDP endpoints."
+          },
+          {
+            "command": "ss -tuna",
+            "description": "Linux: inspect TCP and UDP sockets."
+          }
+        ],
+        "commandNote": "These are endpoint operating-system commands; packet captures can show transport behavior on other platforms."
+      }
+    }
+  },
+  "ipv4": {
+    "overview": "IPv4 uses 32-bit addresses and prefix lengths to identify networks and hosts and to guide packet forwarding.",
+    "concepts": {
+      "IPv4 Address Structure": {
+        "brief": "An IPv4 address is a 32-bit value written as four decimal octets.",
+        "detail": "A subnet prefix divides the address into network and host portions. The prefix length determines the subnet size and which destinations are local versus routed.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "Review IPv4 addresses and interface state."
+          },
+          {
+            "command": "show ip route",
+            "description": "Review the IPv4 routing table."
+          }
+        ]
+      },
+      "Subnet Masks": {
+        "brief": "A subnet mask identifies which IPv4 address bits represent the network prefix.",
+        "detail": "The mask is contiguous: network bits are set to one and host bits to zero. A host uses its address and mask to determine whether a destination is local or must be sent to a gateway.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "Review IPv4 addresses and interface state."
+          },
+          {
+            "command": "show ip route",
+            "description": "Review the IPv4 routing table."
+          }
+        ]
+      },
+      "CIDR Notation": {
+        "brief": "CIDR writes an IPv4 network and prefix length, such as 192.0.2.0/24.",
+        "detail": "Classless Inter-Domain Routing supports flexible prefix sizes rather than fixed address classes. Prefix length is used for subnet calculations and longest-prefix route selection.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "Review IPv4 addresses and interface state."
+          },
+          {
+            "command": "show ip route",
+            "description": "Review the IPv4 routing table."
+          }
+        ]
+      },
+      "Subnetting": {
+        "brief": "Subnetting divides an address block into smaller networks with independent prefixes.",
+        "detail": "A subnet plan allocates enough host addresses for each segment while reserving network and broadcast addresses where applicable. Plan gateways and growth before assigning subnets.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "Review IPv4 addresses and interface state."
+          },
+          {
+            "command": "show ip route",
+            "description": "Review the IPv4 routing table."
+          }
+        ]
+      },
+      "Network and Broadcast Addresses": {
+        "brief": "The network address identifies an IPv4 subnet; the broadcast address targets all hosts on that subnet.",
+        "detail": "For a conventional IPv4 subnet, the all-zero host portion is the network address and the all-one host portion is the directed broadcast address. Special prefixes such as /31 and /32 have distinct uses.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "Review IPv4 addresses and interface state."
+          },
+          {
+            "command": "show ip route",
+            "description": "Review the IPv4 routing table."
+          }
+        ]
+      }
+    }
+  },
+  "private-ipv4": {
+    "overview": "Private IPv4 addresses are reserved for use inside private networks and are not globally routed on the public Internet.",
+    "concepts": {
+      "Private IP Ranges": {
+        "brief": "RFC 1918 private ranges are 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16.",
+        "detail": "These ranges can be reused by different organizations. Networks that need public Internet access commonly translate private addresses at an edge, but private addressing alone does not provide security.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "Inspect IPv4 addresses configured on router interfaces."
+          },
+          {
+            "command": "show ip route",
+            "description": "Verify routes for private address ranges."
+          }
+        ]
+      },
+      "Public vs Private IP": {
+        "brief": "Public IPv4 addresses are globally allocated; private IPv4 addresses are reused within private networks.",
+        "detail": "Private hosts usually reach public services through a gateway, often using NAT. Public reachability depends on routing and policy; NAT should not be treated as a substitute for firewall controls.",
+        "commands": [
+          {
+            "command": "show ip interface brief",
+            "description": "Inspect addresses on router interfaces."
+          },
+          {
+            "command": "show ip nat translations",
+            "description": "Inspect active translations on Cisco IOS devices with NAT configured."
+          }
+        ],
+        "commandNote": "The NAT command applies only when Cisco IOS NAT is configured."
+      }
+    }
+  },
+  "ipv6": {
+    "overview": "IPv6 uses 128-bit addresses and prefix lengths, with address configuration and neighbor discovery designed for large routed networks.",
+    "concepts": {
+      "IPv6 Structure": {
+        "brief": "An IPv6 address contains 128 bits written as eight hexadecimal groups.",
+        "detail": "Zero compression can shorten an address, and a prefix length identifies the network portion. IPv6 interfaces can have multiple addresses for different scopes and purposes.",
+        "commands": [
+          {
+            "command": "show ipv6 interface brief",
+            "description": "Review IPv6 addresses and interface state."
+          },
+          {
+            "command": "show ipv6 route",
+            "description": "Review the IPv6 routing table."
+          }
+        ]
+      },
+      "Prefix Length": {
+        "brief": "An IPv6 prefix length specifies how many leading address bits identify a network.",
+        "detail": "A prefix such as /64 is common for IPv6 LAN subnets. Prefix length guides on-link decisions and routing, and is configured with the interface address.",
+        "commands": [
+          {
+            "command": "show ipv6 interface brief",
+            "description": "Review IPv6 addresses and interface state."
+          },
+          {
+            "command": "show ipv6 route",
+            "description": "Review the IPv6 routing table."
+          }
+        ]
+      },
+      "IPv6 Configuration": {
+        "brief": "IPv6 can be configured manually or learned through stateless address autoconfiguration and DHCPv6.",
+        "detail": "Hosts use Neighbor Discovery for local-link functions and a router advertisement to learn network prefix and default-router information. Routers must have IPv6 forwarding enabled to route between interfaces.",
+        "commands": [
+          {
+            "command": "show ipv6 interface brief",
+            "description": "Verify IPv6 addresses and interface state."
+          },
+          {
+            "command": "show ipv6 route",
+            "description": "Verify IPv6 routes."
+          },
+          {
+            "command": "show ipv6 neighbors",
+            "description": "Inspect IPv6 neighbor cache entries."
+          }
+        ]
+      }
+    }
+  },
+  "ipv6-types": {
+    "overview": "IPv6 address types describe reachability and delivery scope, such as global, local-link, unique-local, anycast, and multicast.",
+    "concepts": {
+      "Global Unicast": {
+        "brief": "A globally unique IPv6 address intended for routable communication.",
+        "detail": "Global unicast addresses are allocated from the global unicast range and can be routed between networks when valid routing and policy are present.",
+        "commands": [
+          {
+            "command": "show ipv6 interface brief",
+            "description": "Review IPv6 addresses and interface state."
+          },
+          {
+            "command": "show ipv6 route",
+            "description": "Review the IPv6 routing table."
+          }
+        ]
+      },
+      "Unique Local": {
+        "brief": "A private-scope IPv6 address intended for communication within an organization or set of connected networks.",
+        "detail": "Unique local addresses are not intended to be routed on the public Internet. They can be used alongside global addresses and should be planned to avoid overlapping prefixes between connected organizations.",
+        "commands": [
+          {
+            "command": "show ipv6 interface brief",
+            "description": "Review IPv6 addresses and interface state."
+          },
+          {
+            "command": "show ipv6 route",
+            "description": "Review the IPv6 routing table."
+          }
+        ]
+      },
+      "Link Local": {
+        "brief": "A link-local IPv6 address is valid only on its local link and is used for Neighbor Discovery.",
+        "detail": "Routers and hosts use link-local addresses for local-link communication and as next-hop addresses in many routing protocol exchanges. Link-local traffic is not forwarded by routers.",
+        "commands": [
+          {
+            "command": "show ipv6 interface <interface>",
+            "description": "Inspect IPv6 addresses and link-local state on an interface."
+          },
+          {
+            "command": "show ipv6 neighbors",
+            "description": "Inspect discovered link-local neighbors."
+          }
+        ]
+      },
+      "Anycast": {
+        "brief": "An anycast address is assigned to multiple interfaces, with routing delivering traffic to one instance.",
+        "detail": "Anycast uses the unicast address format; the routing system selects a reachable instance, commonly the nearest according to routing metrics. It is often used for resilient shared services.",
+        "commands": [
+          {
+            "command": "show ipv6 route",
+            "description": "Inspect routes that determine the selected anycast destination."
+          },
+          {
+            "command": "show ipv6 interface brief",
+            "description": "Review configured IPv6 addresses."
+          }
+        ]
+      },
+      "Multicast": {
+        "brief": "An IPv6 multicast address identifies a group of interfaces that receive packets sent to that group.",
+        "detail": "IPv6 uses multicast for functions including Neighbor Discovery and service delivery; it does not use broadcast addresses. Scope in the multicast address limits where traffic is intended to travel.",
+        "commands": [
+          {
+            "command": "show ipv6 mld groups",
+            "description": "Inspect multicast listener groups on supported Cisco platforms."
+          },
+          {
+            "command": "show ipv6 interface <interface>",
+            "description": "Review IPv6 interface multicast settings."
+          }
+        ],
+        "commandNote": "MLD command syntax and availability vary by Cisco platform."
+      },
+      "Modified EUI-64": {
+        "brief": "Modified EUI-64 is one method for deriving an IPv6 interface identifier from a 48-bit MAC address.",
+        "detail": "The method inserts a fixed value into the MAC-derived identifier and flips a bit in the process. Modern privacy extensions and manual identifiers are also common, so an IPv6 interface identifier should not always be assumed to reveal a device MAC.",
+        "commands": [
+          {
+            "command": "show ipv6 interface <interface>",
+            "description": "Inspect the resulting IPv6 interface address."
+          },
+          {
+            "command": "show ipv6 interface brief",
+            "description": "Review configured IPv6 addresses."
+          }
+        ]
+      }
+    }
+  },
+  "client-ip": {
+    "overview": "Client IP verification checks the address, prefix or mask, default gateway, DNS servers, and interface state on the endpoint operating system.",
+    "concepts": {
+      "Windows": {
+        "brief": "Use Windows networking tools to inspect and renew client network configuration.",
+        "detail": "Check that the active adapter has an expected address, subnet mask, gateway, and DNS servers. Compare its settings with the intended VLAN and DHCP scope before renewing a lease.",
+        "commands": [
+          {
+            "command": "ipconfig /all",
+            "description": "Display addresses, gateway, DNS, DHCP, and adapter details."
+          },
+          {
+            "command": "ipconfig /release && ipconfig /renew",
+            "description": "Release and request a DHCP lease on Windows."
+          },
+          {
+            "command": "ipconfig /flushdns",
+            "description": "Clear the Windows DNS resolver cache."
+          }
+        ],
+        "commandNote": "Run these commands in Command Prompt or PowerShell; DHCP renewals can briefly interrupt connectivity."
+      },
+      "macOS": {
+        "brief": "Use macOS network tools to inspect interface addresses, routes, and DNS configuration.",
+        "detail": "Verify the active Wi-Fi or Ethernet interface, its assigned address, router, and DNS servers. Interface names vary by Mac model and configuration.",
+        "commands": [
+          {
+            "command": "ifconfig",
+            "description": "List interface addresses and link state."
+          },
+          {
+            "command": "ipconfig getifaddr en0",
+            "description": "Display the IPv4 address for en0 when that is the active interface."
+          },
+          {
+            "command": "networksetup -getinfo Wi-Fi",
+            "description": "Display network settings for the Wi-Fi service."
+          }
+        ],
+        "commandNote": "macOS interface names and service names can differ between devices."
+      },
+      "Linux": {
+        "brief": "Use Linux networking tools to inspect addresses, routes, DNS, and link state.",
+        "detail": "Confirm the expected address and prefix on the active interface, a valid default route, and working DNS configuration. NetworkManager and systemd-resolved may manage settings depending on the distribution.",
+        "commands": [
+          {
+            "command": "ip addr",
+            "description": "List interface addresses and state."
+          },
+          {
+            "command": "ip route",
+            "description": "Display the IPv4 routing table and default route."
+          },
+          {
+            "command": "resolvectl status",
+            "description": "Inspect DNS configuration on systems using systemd-resolved."
+          }
+        ],
+        "commandNote": "Available utilities depend on the Linux distribution and network-management stack."
+      }
+    }
+  },
+  "wireless-principles": {
+    "overview": "Wireless fundamentals include radio-frequency behavior, channel planning, SSID identity, and link security.",
+    "concepts": {
+      "Non-overlapping Wi-Fi Channels": {
+        "brief": "Channel plans reduce co-channel and adjacent-channel interference between nearby access points.",
+        "detail": "The usable channels and channel widths depend on the regulatory domain and Wi-Fi band. In 2.4 GHz, commonly planned non-overlapping 20 MHz channels are 1, 6, and 11 in many regions; 5 and 6 GHz planning differs.",
+        "commands": [
+          {
+            "command": "netsh wlan show interfaces",
+            "description": "Windows: inspect the connected Wi-Fi interface."
+          },
+          {
+            "command": "nmcli device wifi list",
+            "description": "Linux with NetworkManager: list nearby Wi-Fi networks."
+          }
+        ],
+        "commandNote": "Client scan commands show nearby networks; controller and AP commands for channel planning are platform-specific."
+      },
+      "SSID": {
+        "brief": "An SSID is the network name advertised by a wireless LAN.",
+        "detail": "An SSID maps clients to a WLAN profile and its security and policy settings. Hiding an SSID does not provide meaningful access control; authentication and encryption should be configured.",
+        "commands": [
+          {
+            "command": "netsh wlan show networks mode=bssid",
+            "description": "Windows: list visible WLANs and access-point details."
+          },
+          {
+            "command": "nmcli device wifi list",
+            "description": "Linux with NetworkManager: list visible WLANs."
+          }
+        ],
+        "commandNote": "Use controller-specific show commands to inspect configured SSIDs."
+      },
+      "Radio Frequency (RF)": {
+        "brief": "RF is the radio signal used to carry wireless data between clients and access points.",
+        "detail": "Signal strength, noise, interference, attenuation, antenna placement, and channel width all affect wireless performance. RF surveys and controller telemetry help identify coverage and interference issues.",
+        "commands": [
+          {
+            "command": "netsh wlan show interfaces",
+            "description": "Windows: inspect the connected Wi-Fi interface."
+          },
+          {
+            "command": "nmcli device wifi list",
+            "description": "Linux with NetworkManager: list nearby Wi-Fi networks."
+          }
+        ],
+        "commandNote": "Client scans provide a local view; detailed RF metrics require AP or controller tooling."
+      },
+      "Wireless Encryption": {
+        "brief": "Wireless encryption protects data on the radio link and works with authentication to control network access.",
+        "detail": "Use current supported security such as WPA2-AES or WPA3 where compatible, and avoid obsolete protocols. Enterprise WLANs commonly use 802.1X authentication; personal WLANs commonly use a pre-shared key.",
+        "commands": [
+          {
+            "command": "netsh wlan show interfaces",
+            "description": "Windows: inspect the connected WLAN and security details."
+          },
+          {
+            "command": "nmcli -f IN-USE,SSID,SECURITY device wifi list",
+            "description": "Linux with NetworkManager: inspect discovered WLAN security modes."
+          }
+        ],
+        "commandNote": "Configuration and verification commands depend on the wireless controller or access-point platform."
+      }
+    }
+  },
+  "virtualization": {
+    "overview": "Virtualization abstracts compute or network resources so multiple isolated services can share physical infrastructure.",
+    "concepts": {
+      "Server Virtualization": {
+        "brief": "A hypervisor runs multiple virtual machines on shared physical server hardware.",
+        "detail": "Each VM has virtual CPU, memory, storage, and network interfaces. Virtual switches and port groups connect VMs to one another or to physical networks while isolation and policy are managed by the hypervisor.",
+        "commands": [
+          {
+            "command": "show interfaces status",
+            "description": "On a connected switch, verify the physical server-facing port."
+          },
+          {
+            "command": "show mac address-table",
+            "description": "On a connected switch, inspect learned VM or host MAC addresses."
+          }
+        ],
+        "commandNote": "VM inventory and virtual-switch commands are hypervisor-specific."
+      },
+      "Containers": {
+        "brief": "Containers package applications and share the host operating-system kernel.",
+        "detail": "Container networking can use bridges, overlays, or host networking. Network namespaces and orchestration policy determine how containers reach each other and external networks.",
+        "commands": [
+          {
+            "command": "docker network ls",
+            "description": "List Docker networks on a host with Docker installed."
+          },
+          {
+            "command": "docker network inspect <network>",
+            "description": "Inspect a Docker network and connected endpoints."
+          }
+        ],
+        "commandNote": "Container commands apply to Docker; other runtimes and orchestrators use different tools."
+      },
+      "VRFs": {
+        "brief": "A VRF maintains a separate routing table on a shared router or Layer 3 switch.",
+        "detail": "VRFs provide routing-table separation for tenants or network services. Interfaces are assigned to a VRF, and route leaking or shared services require explicit design and configuration.",
+        "commands": [
+          {
+            "command": "show vrf",
+            "description": "Display VRFs on platforms that support this command."
+          },
+          {
+            "command": "show ip route vrf <name>",
+            "description": "Inspect the IPv4 routes in a named VRF."
+          }
+        ],
+        "commandNote": "VRF command syntax varies across IOS, IOS XE, and other Cisco operating systems."
+      }
+    }
+  },
+  "switching-concepts": {
+    "overview": "Ethernet switches learn source MAC addresses, build forwarding tables, and forward or flood frames within Layer 2 domains.",
+    "concepts": {
+      "MAC Learning and Aging": {
+        "brief": "A switch learns source MAC addresses on ingress ports and ages dynamic entries after inactivity.",
+        "detail": "The forwarding table maps a MAC address and VLAN to an interface. Aging removes stale dynamic entries; static entries can be configured on supported platforms.",
+        "commands": [
+          {
+            "command": "show mac address-table",
+            "description": "Inspect learned MAC addresses."
+          },
+          {
+            "command": "show mac address-table dynamic",
+            "description": "Inspect dynamically learned MAC entries."
+          }
+        ]
+      },
+      "Frame Switching": {
+        "brief": "A switch forwards a frame to the port associated with its destination MAC address in the same VLAN.",
+        "detail": "The switch learns from the source MAC, looks up the destination MAC, and forwards known unicast traffic only where needed. VLAN membership limits the Layer 2 forwarding domain.",
+        "commands": [
+          {
+            "command": "show mac address-table",
+            "description": "Inspect destination MAC-to-port mappings."
+          },
+          {
+            "command": "show interfaces switchport",
+            "description": "Review Layer 2 mode and VLAN settings on supported switches."
+          }
+        ]
+      },
+      "Frame Flooding": {
+        "brief": "A switch floods broadcasts, some multicasts, and unknown unicasts out eligible ports in the same VLAN.",
+        "detail": "Flooding enables delivery when the destination is a broadcast or has not yet been learned. VLAN boundaries and spanning tree constrain where frames can travel.",
+        "commands": [
+          {
+            "command": "show mac address-table",
+            "description": "Check whether a destination MAC has been learned."
+          },
+          {
+            "command": "show vlan brief",
+            "description": "Verify the VLAN and its active access ports."
+          }
+        ]
+      },
+      "MAC Address Table": {
+        "brief": "The MAC address table records learned and configured Layer 2 forwarding entries.",
+        "detail": "Entries are associated with a VLAN and interface and may be dynamic, static, or secure depending on configuration. Unexpected movement or excessive learning can indicate a loop, misconnection, or host-mobility event.",
+        "commands": [
+          {
+            "command": "show mac address-table",
+            "description": "Inspect learned MAC addresses."
+          },
+          {
+            "command": "show mac address-table dynamic",
+            "description": "Inspect dynamically learned MAC entries."
+          }
+        ]
+      }
+    }
+  },
+  "vlan": {
+      "overview": "VLANs logically separate a switched network into Layer 2 broadcast domains. Ports, trunks, and Layer 3 gateways determine where each VLAN can communicate.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "Access ports normally carry one data VLAN; voice VLANs can be configured separately for IP phones.",
+            "A VLAN must exist and be active on the switch before access ports can use it.",
+            "Communication between VLANs requires a Layer 3 gateway, such as a router subinterface or switch virtual interface."
+          ]
+        },
+        {
+          "heading": "Example",
+          "content": [
+            "Separate staff, voice, and guest devices into VLANs, then apply routing and security policy at the Layer 3 boundary."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show vlan brief", "description": "List VLANs and their access ports." },
+        { "command": "show interfaces <interface> switchport", "description": "Inspect the VLAN mode and assignment of a switch port." },
+        { "command": "show ip interface brief", "description": "Verify Layer 3 interface and SVI status." }
+      ]
+    },
+    "trunking": {
+      "overview": "An 802.1Q trunk transports traffic for multiple VLANs over one switch-to-switch or switch-to-router link.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "Trunk links tag frames with VLAN identifiers so the receiving device can preserve VLAN separation.",
+            "The native VLAN is carried untagged on conventional 802.1Q trunks and should be configured consistently at both ends.",
+            "The allowed VLAN list limits which VLANs can cross a trunk."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show interfaces trunk", "description": "Verify operational trunks, native VLANs, and allowed VLANs." },
+        { "command": "show interfaces <interface> switchport", "description": "Inspect administrative and operational switchport mode." }
+      ]
+    },
+    "discovery-protocols": {
+      "overview": "Layer 2 discovery protocols advertise device and port information to directly connected neighbors.",
+      "sections": [
+        {
+          "heading": "CDP and LLDP",
+          "content": [
+            "Cisco Discovery Protocol (CDP) is Cisco-specific; Link Layer Discovery Protocol (LLDP) is an IEEE vendor-neutral standard.",
+            "Neighbor details can help identify connected device names, interfaces, capabilities, and platform information.",
+            "Discovery output is limited to enabled, directly connected neighbors and should be treated as operational data."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show cdp neighbors detail", "description": "Display detailed CDP neighbor information." },
+        { "command": "show lldp neighbors detail", "description": "Display detailed LLDP neighbor information." }
+      ]
+    },
+    "etherchannel": {
+      "overview": "EtherChannel bundles compatible physical links into one logical link to increase capacity and provide link redundancy.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "Member links should have compatible speed, duplex, VLAN, and trunk settings.",
+            "LACP dynamically negotiates a standards-based bundle; static bundling does not negotiate and requires careful matching.",
+            "The port-channel interface carries the logical configuration while member links contribute bandwidth."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show etherchannel summary", "description": "Check channel groups, port-channel state, and member links." },
+        { "command": "show interfaces port-channel <number>", "description": "Inspect the logical port-channel interface." }
+      ]
+    },
+    "stp": {
+      "overview": "Rapid PVST+ prevents Layer 2 loops by selecting a loop-free topology independently for each VLAN.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "The root bridge is selected using bridge ID; switches calculate root and designated ports toward it.",
+            "Rapid spanning tree uses port roles and states to converge after topology changes.",
+            "PortFast, BPDU Guard, Root Guard, Loop Guard, and BPDU filtering affect edge or protected ports and must be applied with care."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show spanning-tree", "description": "Inspect the active spanning-tree topology and port roles." },
+        { "command": "show spanning-tree vlan <id>", "description": "Inspect spanning-tree details for one VLAN." }
+      ]
+    },
+    "wireless-architecture": {
+      "overview": "Cisco wireless networks can use centralized controller-based or locally managed architectures, with AP modes chosen for the deployment.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "Controller-based designs centralize WLAN policy and management while access points provide radio coverage.",
+            "Autonomous APs make more configuration decisions locally; lightweight APs are commonly managed by a controller.",
+            "AP modes determine whether an AP provides client access, monitoring, bridging, or other platform-specific functions."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show wireless summary", "description": "Review wireless subsystem status on supported Catalyst controllers." },
+        { "command": "show ap summary", "description": "List APs joined to supported Cisco controllers." }
+      ],
+      "commandNote": "Wireless commands and AP mode names vary by controller platform and software release."
+    },
+    "wlan-infrastructure": {
+      "overview": "WLAN infrastructure connects access points and wireless controllers to the wired switching network.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "AP switch ports may be access or trunk ports depending on the AP deployment and VLAN design.",
+            "A wireless LAN controller (WLC) manages WLAN policy and AP operations in controller-based designs.",
+            "Link aggregation can provide capacity and resilience for supported controller uplinks."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ap summary", "description": "Verify APs are joined to a supported controller." },
+        { "command": "show interfaces trunk", "description": "Verify trunk links and VLAN allowance on Catalyst switches." },
+        { "command": "show etherchannel summary", "description": "Check supported link-aggregation groups." }
+      ]
+    },
+    "device-management": {
+      "overview": "Network devices can be managed through console, remote CLI, web interfaces, centralized AAA, or cloud management.",
+      "sections": [
+        {
+          "heading": "Access methods",
+          "content": [
+            "Use SSH rather than Telnet for encrypted remote CLI access; Telnet sends session data without transport encryption.",
+            "HTTPS protects browser-based management in transit; restrict management access to authorized networks and identities.",
+            "TACACS+ and RADIUS provide centralized AAA services, with protocol capabilities that differ."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show users", "description": "Review active sessions on supported Cisco devices." },
+        { "command": "show ip ssh", "description": "Verify SSH server status and protocol details." },
+        { "command": "show aaa servers", "description": "Inspect configured AAA server status on supported platforms." }
+      ]
+    },
+    "wlan-configuration": {
+      "overview": "A WLAN profile maps an SSID to security, QoS, and advanced wireless settings before it is enabled for client access.",
+      "sections": [
+        {
+          "heading": "Configuration workflow",
+          "content": [
+            "Create a WLAN/SSID and associate it with the intended VLAN or policy profile.",
+            "Select compatible authentication and encryption settings, then configure QoS and other WLAN policies.",
+            "Verify the WLAN is enabled, advertised by the intended APs, and reachable by a test client."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show wlan summary", "description": "List WLANs on supported AireOS controllers." },
+        { "command": "show wireless wlan summary", "description": "Review WLAN profiles on supported Catalyst wireless controllers." }
+      ],
+      "commandNote": "WLAN configuration commands are platform-specific; the CCNA GUI objective uses controller web interfaces."
+    },
+    "routing-table": {
+      "overview": "A routing table contains reachable prefixes and the information a router uses to choose packet-forwarding paths.",
+      "sections": [
+        {
+          "heading": "Route fields",
+          "content": [
+            "Entries can include a protocol code, prefix and mask, next hop or outgoing interface, administrative distance, and metric.",
+            "The gateway of last resort is the default route used when no more specific route matches.",
+            "IPv4 and IPv6 maintain separate route information and use their respective forwarding commands."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip route", "description": "Display the IPv4 routing table and route attributes." },
+        { "command": "show ipv6 route", "description": "Display the IPv6 routing table." }
+      ]
+    },
+    "forwarding-decision": {
+      "overview": "Routers compare destination addresses against installed routes and choose the best matching forwarding entry.",
+      "sections": [
+        {
+          "heading": "Route selection",
+          "content": [
+            "Longest-prefix match selects the most specific route that matches the destination.",
+            "Administrative distance helps choose between routes to the same prefix learned from different sources.",
+            "A routing protocol metric compares candidate paths within that protocol; metric scales are protocol-specific."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip route <destination>", "description": "Inspect the selected IPv4 route for a destination." },
+        { "command": "show ip cef <destination>", "description": "Inspect Cisco Express Forwarding information where supported." }
+      ]
+    },
+    "static-routing": {
+      "overview": "Static routes are manually configured paths for IPv4 or IPv6 destinations and are useful for simple, controlled routing designs.",
+      "sections": [
+        {
+          "heading": "Route types",
+          "content": [
+            "A network route reaches a prefix; a host route reaches one address; a default route is used when no more specific route matches.",
+            "A floating static route uses a higher administrative distance so it can act as a backup to another route.",
+            "The next hop or outgoing interface must resolve and remain reachable for the route to be useful."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip route static", "description": "Review installed IPv4 static routes." },
+        { "command": "show ipv6 route static", "description": "Review installed IPv6 static routes." }
+      ]
+    },
+    "ospf": {
+      "overview": "Single-area OSPFv2 is a link-state IPv4 routing protocol that forms adjacencies and calculates shortest paths within an area.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "Neighbors must have compatible area, timers, network type, and authentication settings before reaching adjacency.",
+            "Broadcast networks elect a designated router and backup designated router; point-to-point links do not use that election.",
+            "The router ID uniquely identifies an OSPF router within the OSPF domain."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip ospf neighbor", "description": "Check OSPF neighbor state." },
+        { "command": "show ip ospf interface brief", "description": "Review OSPF-enabled interfaces and areas." },
+        { "command": "show ip route ospf", "description": "Review routes learned through OSPF." }
+      ]
+    },
+    "fhrp": {
+      "overview": "First Hop Redundancy Protocols provide a resilient default-gateway address shared by multiple Layer 3 devices.",
+      "sections": [
+        {
+          "heading": "Core concepts",
+          "content": [
+            "An active or forwarding device handles traffic for the virtual gateway while standby peers monitor availability.",
+            "If the active gateway fails, another configured device takes over the virtual gateway role.",
+            "HSRP, VRRP, and GLBP have different behaviors and platform support."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show standby brief", "description": "Review HSRP group and active/standby state." },
+        { "command": "show vrrp brief", "description": "Review VRRP state on platforms that support it." }
+      ],
+      "commandNote": "FHRP command names depend on the protocol and network-device platform."
+    },
+    "nat": {
+      "overview": "Network Address Translation changes address information as packets pass between address realms, commonly at an IPv4 network edge.",
+      "sections": [
+        {
+          "heading": "Translation types",
+          "content": [
+            "Static NAT maintains a fixed mapping; dynamic NAT allocates mappings from a configured pool.",
+            "Inside source NAT translates internal source addresses, often using an address pool or overload.",
+            "NAT changes packet addressing but is not a replacement for firewall policy."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip nat translations", "description": "Display active NAT mappings." },
+        { "command": "show ip nat statistics", "description": "Review translation counts and NAT interface roles." }
+      ]
+    },
+    "ntp": {
+      "overview": "Network Time Protocol synchronizes device clocks with trusted time sources for consistent logs and operations.",
+      "sections": [
+        {
+          "heading": "Client and server roles",
+          "content": [
+            "An NTP client obtains time from configured servers; a device can provide time to other clients when configured as a server.",
+            "Accurate time improves event correlation, certificate validation, and troubleshooting.",
+            "Use reachable, trusted time sources and monitor synchronization state."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ntp associations", "description": "Review NTP peers and association state." },
+        { "command": "show clock", "description": "Display the device clock." }
+      ]
+    },
+    "dhcp-dns": {
+      "overview": "DHCP automates host network configuration; DNS resolves names to records such as IP addresses.",
+      "sections": [
+        {
+          "heading": "Service roles",
+          "content": [
+            "DHCP can supply an address, mask or prefix, default gateway, DNS servers, and lease information.",
+            "DNS uses a distributed record system to resolve names; client configuration must point to a usable resolver.",
+            "A successful address lease does not prove DNS resolution is working."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip dhcp binding", "description": "Review DHCP leases on supported Cisco IOS DHCP servers." },
+        { "command": "ipconfig /all", "description": "Windows: inspect DHCP and DNS client settings." },
+        { "command": "nslookup <name>", "description": "Query DNS for a hostname from a client." }
+      ]
+    },
+    "snmp": {
+      "overview": "SNMP enables network-management systems to query device state and, when configured, receive notifications.",
+      "sections": [
+        {
+          "heading": "Components",
+          "content": [
+            "Managed devices expose management information; an NMS queries agents using MIB objects and can receive traps or informs.",
+            "Use SNMPv3 with authentication and privacy where supported instead of relying on clear-text community strings.",
+            "Restrict management sources and monitor polling and notification configuration."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show snmp", "description": "Review SNMP counters and configured protocol information." },
+        { "command": "show snmp host", "description": "Review configured notification destinations on supported devices." }
+      ]
+    },
+    "syslog": {
+      "overview": "Syslog collects device messages centrally so operators can monitor events and correlate activity across a network.",
+      "sections": [
+        {
+          "heading": "Facilities and severity",
+          "content": [
+            "A syslog message includes a facility and severity level; lower numeric severity values represent more urgent conditions.",
+            "Local buffering supports troubleshooting, while a remote syslog server provides centralized retention.",
+            "Consistent time synchronization helps correlate events from multiple devices."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show logging", "description": "Review buffered messages and logging configuration." }
+      ]
+    },
+    "dhcp-relay": {
+      "overview": "A DHCP relay forwards client broadcast requests to a DHCP server on another network.",
+      "sections": [
+        {
+          "heading": "Client and relay behavior",
+          "content": [
+            "Clients obtain addressing from a DHCP server or pool using a lease process.",
+            "A relay agent receives local requests and forwards them as unicast to configured servers, adding gateway information used to select a scope.",
+            "The relay interface and server return path must be correctly configured."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip dhcp binding", "description": "Review current DHCP leases on supported Cisco IOS servers." },
+        { "command": "show running-config interface <interface>", "description": "Verify relay configuration on the client-facing interface." }
+      ]
+    },
+    "qos": {
+      "overview": "Quality of Service classifies and marks traffic, then manages congestion and rate behavior to meet application needs.",
+      "sections": [
+        {
+          "heading": "QoS actions",
+          "content": [
+            "Classification identifies traffic; marking records its class in packet fields.",
+            "Queuing schedules traffic during congestion; policing limits rates and may drop or remark excess traffic.",
+            "Shaping buffers and smooths traffic to a configured rate."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show policy-map interface", "description": "Inspect applied policy-map counters on supported platforms." },
+        { "command": "show class-map", "description": "Review traffic classification definitions." }
+      ]
+    },
+    "ssh": {
+      "overview": "SSH provides encrypted remote CLI access to a network device and is preferred over Telnet.",
+      "sections": [
+        {
+          "heading": "Configuration and verification",
+          "content": [
+            "SSH server setup commonly requires a hostname, domain name, local credentials, and RSA keys.",
+            "Restrict VTY access with transport and authentication policy, and limit management reachability.",
+            "Verify the SSH service and test access from an authorized management host."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip ssh", "description": "Check SSH server status and supported version." },
+        { "command": "show users", "description": "Review active device sessions." }
+      ]
+    },
+    "file-transfer": {
+      "overview": "TFTP and FTP transfer files between network devices and servers, for tasks such as configuration backup or image transfer.",
+      "sections": [
+        {
+          "heading": "Transfer capabilities",
+          "content": [
+            "TFTP is a simple UDP-based transfer protocol and does not provide authentication or encryption.",
+            "FTP supports authenticated file transfer but does not encrypt credentials or content; use secure alternatives where required.",
+            "Confirm server reachability, file permissions, available storage, and image compatibility before transferring files."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "dir flash:", "description": "Inspect local flash storage on supported Cisco devices." },
+        { "command": "copy <source> <destination>", "description": "Copy a file using a supported device transfer method." }
+      ],
+      "commandNote": "Use secure file-transfer protocols for sensitive files; available copy methods vary by platform."
+    },
+    "security-concepts": {
+      "overview": "Network security reduces risk by identifying threats and vulnerabilities, assessing impact, and applying suitable mitigations.",
+      "sections": [
+        {
+          "heading": "Risk and mitigation",
+          "content": [
+            "A threat can exploit a vulnerability; risk depends on likelihood and impact.",
+            "Mitigations include secure configuration, access control, patching, monitoring, segmentation, and response planning.",
+            "Security controls should be layered and reviewed as systems and threats change."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show access-lists", "description": "Review configured ACLs on supported Cisco devices." },
+        { "command": "show logging", "description": "Review device events relevant to security monitoring." }
+      ],
+      "commandNote": "Threat analysis and risk management are process activities and have no single CLI command."
+    },
+    "security-program": {
+      "overview": "A security program combines user awareness, training, policies, and physical safeguards to reduce organizational risk.",
+      "sections": [
+        {
+          "heading": "Program elements",
+          "content": [
+            "Awareness helps users recognize common risks and report suspicious activity.",
+            "Role-based training prepares staff to handle security responsibilities.",
+            "Physical access controls protect equipment, facilities, and sensitive media."
+          ]
+        }
+      ],
+      "commands": [],
+      "commandNote": "These are people, policy, and physical-control topics; no universal network-device CLI command applies."
+    },
+    "local-passwords": {
+      "overview": "Local device access control uses locally configured identities and secrets to authenticate management sessions.",
+      "sections": [
+        {
+          "heading": "Access safeguards",
+          "content": [
+            "Use unique strong secrets, secure privileged access, and apply authentication to console and remote lines.",
+            "Prefer centralized AAA for scale, but retain secure recovery access according to operational policy.",
+            "Avoid exposing secrets in shared configuration exports or logs."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show users", "description": "Review current users and management sessions." },
+        { "command": "show running-config | include username|enable secret|login", "description": "Review relevant local authentication settings; protect configuration output." }
+      ]
+    },
+    "password-policy": {
+      "overview": "Password policies define how credentials are created, protected, rotated, and supplemented with stronger authentication.",
+      "sections": [
+        {
+          "heading": "Policy controls",
+          "content": [
+            "Use long unique passwords and a trusted password manager; avoid predictable reuse.",
+            "Multi-factor authentication adds an independent verification factor.",
+            "Certificates and biometrics can support identity assurance but require lifecycle and recovery controls."
+          ]
+        }
+      ],
+      "commands": [],
+      "commandNote": "Password management and MFA are identity-policy topics; configuration commands depend on the identity platform."
+    },
+    "vpn": {
+      "overview": "IPsec VPNs protect IP traffic across untrusted networks using negotiated security associations and cryptographic transforms.",
+      "sections": [
+        {
+          "heading": "VPN types",
+          "content": [
+            "Remote-access VPNs connect individual users; site-to-site VPNs connect network gateways.",
+            "IKE negotiates peers and security parameters; IPsec protects data traffic.",
+            "Peer reachability, matching proposals, identities, and traffic selectors must agree."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show crypto ikev2 sa", "description": "Inspect IKEv2 security associations on supported Cisco devices." },
+        { "command": "show crypto ipsec sa", "description": "Review IPsec security associations and packet counters." }
+      ],
+      "commandNote": "VPN commands differ by IPsec/IKE version and platform."
+    },
+    "acl": {
+      "overview": "Access control lists match packet attributes and permit or deny traffic according to ordered rules.",
+      "sections": [
+        {
+          "heading": "ACL types and behavior",
+          "content": [
+            "Standard IPv4 ACLs primarily match source addresses; extended ACLs can match protocol, source, destination, and ports.",
+            "Rules are evaluated in order and an implicit deny applies if no entry matches.",
+            "Placement and direction affect which traffic an ACL evaluates."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show access-lists", "description": "Review ACL entries and match counters." },
+        { "command": "show ip interface <interface>", "description": "Verify ACLs applied to an interface." }
+      ]
+    },
+    "layer2-security": {
+      "overview": "Layer 2 security features validate local network information and restrict unauthorized device behavior at switch ports.",
+      "sections": [
+        {
+          "heading": "Protection features",
+          "content": [
+            "DHCP snooping builds a trusted binding table and blocks unauthorized DHCP server replies on untrusted ports.",
+            "Dynamic ARP Inspection validates ARP messages against trusted bindings or configured inspection rules.",
+            "Port security limits or controls source MAC addresses learned on a switch port."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show ip dhcp snooping", "description": "Review DHCP snooping state and trusted interfaces." },
+        { "command": "show ip arp inspection", "description": "Inspect Dynamic ARP Inspection status on supported switches." },
+        { "command": "show port-security", "description": "Review port-security status and violations." }
+      ]
+    },
+    "aaa": {
+      "overview": "AAA separates authentication, authorization, and accounting for controlled network-device access.",
+      "sections": [
+        {
+          "heading": "AAA services",
+          "content": [
+            "Authentication verifies an identity; authorization determines permitted actions; accounting records activity.",
+            "Centralized AAA can use RADIUS or TACACS+ servers and defined method lists.",
+            "A tested local fallback helps preserve administrative access during server outages."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show aaa servers", "description": "Check AAA server status on supported platforms." },
+        { "command": "show running-config | section aaa", "description": "Review AAA method-list configuration." }
+      ]
+    },
+    "wireless-security": {
+      "overview": "WPA-family protocols secure Wi-Fi authentication and data encryption; use the strongest mutually supported option.",
+      "sections": [
+        {
+          "heading": "Protocol generations",
+          "content": [
+            "WPA introduced improvements over older WEP; WPA2 commonly uses AES-CCMP.",
+            "WPA3 strengthens authentication and protection, subject to client and AP compatibility.",
+            "Enterprise deployments commonly use 802.1X; personal networks commonly use a pre-shared key."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show wlan summary", "description": "List configured WLANs on supported AireOS controllers." },
+        { "command": "show wireless wlan summary", "description": "Review WLAN configuration on supported Catalyst controllers." }
+      ],
+      "commandNote": "Wireless security settings and commands vary by AP/controller platform."
+    },
+    "wlan-security": {
+      "overview": "A WPA2-PSK WLAN uses a shared passphrase and AES-based encryption for client access.",
+      "sections": [
+        {
+          "heading": "Configuration and validation",
+          "content": [
+            "Choose the intended WLAN and security policy, then configure a strong unique pre-shared key.",
+            "Ensure the WLAN is mapped to the correct VLAN or policy and is enabled on the intended APs.",
+            "Test association, authentication, address assignment, and reachability with an authorized client."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show wlan summary", "description": "Verify WLAN status on supported AireOS controllers." },
+        { "command": "show wireless client summary", "description": "Review associated clients on supported Catalyst controllers." }
+      ],
+      "commandNote": "The CCNA GUI objective and controller CLI commands are platform-specific."
+    },
+    "network-automation": {
+      "overview": "Network automation uses software to perform repeatable operational tasks and reduce manual configuration effort.",
+      "sections": [
+        {
+          "heading": "Benefits and considerations",
+          "content": [
+            "Automation can improve consistency, speed, and auditability across many devices.",
+            "Validate inputs, test changes, and use staged rollouts with a recovery plan.",
+            "Traditional manual workflows remain useful for judgment-heavy tasks but are harder to repeat at scale."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show running-config", "description": "Review device configuration before or after a controlled change." },
+        { "command": "show version", "description": "Record platform and software details for automation inventory." }
+      ],
+      "commandNote": "Automation tooling commands depend on the chosen platform and workflow."
+    },
+    "controller-networks": {
+      "overview": "Controller-based networks centralize policy and expose programmable interfaces, while traditional networks configure devices more independently.",
+      "sections": [
+        {
+          "heading": "Architectural differences",
+          "content": [
+            "Traditional networks often distribute control and configuration across individual devices.",
+            "Controllers provide centralized policy, inventory, and automation interfaces while devices still forward traffic.",
+            "Controller availability, API security, and integration with existing operations must be considered."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "show version", "description": "Identify device platform and software for controller compatibility." },
+        { "command": "show inventory", "description": "Review hardware inventory on supported Cisco platforms." }
+      ]
+    },
+    "sdn": {
+      "overview": "Software-defined networking separates policy and control abstractions from packet forwarding and uses APIs to coordinate network behavior.",
+      "sections": [
+        {
+          "heading": "Architecture",
+          "content": [
+            "An underlay provides transport connectivity; an overlay creates logical services over that transport.",
+            "A fabric combines devices, links, and policy into a managed forwarding environment.",
+            "Northbound interfaces connect applications or orchestration to controllers; southbound interfaces connect controllers to network devices."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "curl -X GET <controller-api-url>", "description": "Illustrative read request; use the controller's documented endpoint and authentication." }
+      ],
+      "commandNote": "There is no universal SDN CLI; APIs and controller commands depend on the product."
+    },
+    "ai-ml": {
+      "overview": "AI and machine learning can analyze network telemetry to identify patterns, predict conditions, and assist operators.",
+      "sections": [
+        {
+          "heading": "Operational uses",
+          "content": [
+            "Machine learning models learn patterns from data and can flag deviations or forecast trends.",
+            "Predictive analytics can support capacity and fault planning; generative AI can summarize or assist with workflows.",
+            "Validate recommendations against telemetry, policy, and human review before applying network changes."
+          ]
+        }
+      ],
+      "commands": [],
+      "commandNote": "AI/ML workflows are platform-specific and do not have a standard network-device CLI command."
+    },
+    "rest-api": {
+      "overview": "REST APIs expose resources over HTTP and commonly exchange JSON representations.",
+      "sections": [
+        {
+          "heading": "API concepts",
+          "content": [
+            "CRUD maps create, read, update, and delete operations to resource actions.",
+            "HTTP methods such as GET, POST, PUT, PATCH, and DELETE express request intent.",
+            "Authentication, authorization, status codes, and data encoding must be handled correctly."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "curl -X GET <api-url>", "description": "Send an illustrative HTTP GET request to a documented API endpoint." },
+        { "command": "curl -X POST <api-url> -H \"Content-Type: application/json\" -d '{\"key\":\"value\"}'", "description": "Illustrative JSON request; use the API's documented schema and authentication." }
+      ]
+    },
+    "configuration-management": {
+      "overview": "Configuration-management tools describe desired infrastructure state and apply repeatable changes.",
+      "sections": [
+        {
+          "heading": "Ansible and Terraform",
+          "content": [
+            "Ansible commonly executes tasks or playbooks against managed devices and can support configuration workflows.",
+            "Terraform plans and manages declarative infrastructure resources through providers.",
+            "Review plans, protect credentials, test changes, and track state and source-controlled configuration."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "ansible-playbook --check <playbook.yml>", "description": "Run an Ansible playbook in check mode where supported." },
+        { "command": "terraform plan", "description": "Preview proposed Terraform changes." }
+      ],
+      "commandNote": "Tool syntax and capabilities depend on installed versions, providers, and network-device support."
+    },
+    "json": {
+      "overview": "JSON is a text data format built from objects, arrays, strings, numbers, booleans, and null values.",
+      "sections": [
+        {
+          "heading": "Structure and validation",
+          "content": [
+            "Objects contain key-value pairs; arrays contain ordered values.",
+            "Keys and string values use double quotes, and nested objects and arrays are valid.",
+            "Validate syntax and expected data types before sending JSON to an API or automation tool."
+          ]
+        }
+      ],
+      "commands": [
+        { "command": "python -m json.tool <file.json>", "description": "Validate and pretty-print JSON with Python." },
+        { "command": "jq . <file.json>", "description": "Format and inspect JSON when jq is installed." }
+      ]
+    }
+}

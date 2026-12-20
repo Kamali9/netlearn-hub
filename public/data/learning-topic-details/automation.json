@@ -1,0 +1,321 @@
+{
+  "network-automation": {
+    "Traditional Management": {
+      "brief": "Traditional management configures and monitors network devices individually through their consoles or management interfaces.",
+      "detail": "An administrator connects to each device and applies CLI or GUI changes, then verifies status separately. This approach can be straightforward for small networks, but it is slower, harder to scale, and more likely to produce inconsistent configurations.",
+      "example": "A technician logs into three access switches one at a time to add the same VLAN and document the result.",
+      "commands": [
+        {
+          "command": "show running-config",
+          "description": "Display the active configuration of the connected Cisco IOS or IOS XE device."
+        },
+        {
+          "command": "show ip interface brief",
+          "description": "Review interface addresses and operational status."
+        }
+      ]
+    },
+    "Automation Benefits": {
+      "brief": "Network automation improves speed, consistency, validation, and repeatability while reducing repetitive manual work.",
+      "detail": "Automated workflows can apply approved templates, check device state, and generate reports across many devices. Idempotent tasks and pre-change or post-change tests help reduce human error and make changes auditable.",
+      "example": "A playbook deploys a standard DNS setting to all campus routers, verifies reachability, and saves a timestamped result.",
+      "commands": [
+        {
+          "command": "show running-config | include ntp",
+          "description": "Verify NTP settings on a Cisco IOS or IOS XE device as a read-only post-change check."
+        },
+        {
+          "command": "show logging",
+          "description": "Review system messages after an automated change."
+        }
+      ],
+      "commandNote": "Automated commands belong in tested tools or scripts; always use least-privilege read or change permissions and validate platform syntax."
+    }
+  },
+  "controller-networks": {
+    "Traditional Networks": {
+      "brief": "In traditional designs, network devices make local forwarding decisions and are configured independently or through general-purpose management tools.",
+      "detail": "Control logic and data forwarding are distributed across switches and routers. Policies may be implemented device by device, and the operational state can drift unless it is regularly checked and documented.",
+      "example": "ACL and VLAN changes are entered separately on each access switch, with each result checked in the device CLI.",
+      "commands": [
+        {
+          "command": "show vlan brief",
+          "description": "Read the VLAN configuration from a connected switch."
+        },
+        {
+          "command": "show ip interface brief",
+          "description": "Verify interface addresses and up/down status."
+        }
+      ]
+    },
+    "Controller-based Networks": {
+      "brief": "Controller-based networks use centralized software to express intent and distribute configuration and policy to managed devices.",
+      "detail": "The controller maintains a network model and communicates with devices through southbound protocols or APIs. Administrators can provision many devices consistently and use the controller to collect telemetry and validate intent.",
+      "example": "A campus controller assigns a wireless SSID and security policy to selected APs, then reports their connection and policy status.",
+      "commands": [
+        {
+          "command": "curl -sk https://controller.example/api/v1/system/status",
+          "description": "Illustrative read-only HTTPS request for controller status; replace the URL and authentication with the deployed platform's API."
+        }
+      ],
+      "commandNote": "Controller commands and API paths are vendor- and platform-specific; use a lab controller or documented read-only endpoint."
+    }
+  },
+  "sdn": {
+    "Overlay": {
+      "brief": "An overlay is a logical network built over an existing transport network with tunnels or virtual services.",
+      "detail": "Overlay technologies carry encapsulated tenant traffic between endpoints while hiding tunnel details from endpoints. Common examples include VXLAN, IPsec VPNs, and SD-WAN overlays.",
+      "example": "VXLAN tunnels connect virtual switches across separate Layer 3 underlay networks so two tenant segments appear on the same virtual network.",
+      "commands": [
+        {
+          "command": "show vxlan tunnel",
+          "description": "Example read-only command on a supported network operating system to review VXLAN tunnel status."
+        }
+      ],
+      "commandNote": "VXLAN commands differ by network operating system and may require a VNI or fabric-specific view."
+    },
+    "Underlay": {
+      "brief": "The underlay is the physical or routed IP foundation that transports traffic for overlay tunnels.",
+      "detail": "The underlay provides stable addressing, routing, and reachability between tunnel endpoints. It should use redundant, loop-free, and scalable routing rather than exposing overlay tenant state in every underlay route.",
+      "example": "An OSPF underlay advertises loopback addresses so VXLAN tunnel endpoints can establish encapsulated paths.",
+      "commands": [
+        {
+          "command": "show ip route",
+          "description": "Verify underlay routes to remote tunnel endpoints."
+        },
+        {
+          "command": "show ip ospf neighbor",
+          "description": "Check whether underlay OSPF adjacencies are established."
+        }
+      ]
+    },
+    "Fabric": {
+      "brief": "A network fabric is an integrated, controlled set of interconnected switches that provides consistent transport and policy.",
+      "detail": "The fabric combines the underlay, overlays, endpoint attachment, and automation or controller services. It can simplify scale-out design and provide consistent services across many switches.",
+      "example": "A leaf-spine VXLAN EVPN fabric provisions tenant VNIs, VTEPs, and route redistribution centrally.",
+      "commands": [
+        {
+          "command": "show lldp neighbors",
+          "description": "Inspect directly attached fabric links on supported devices."
+        },
+        {
+          "command": "show cdp neighbors",
+          "description": "Inspect directly attached Cisco fabric neighbors when CDP is enabled."
+        }
+      ]
+    },
+    "Control Plane": {
+      "brief": "The control plane learns topology and determines how devices should forward traffic.",
+      "detail": "Control-plane processes exchange routing or reachability information and build tables used by forwarding hardware or software. In an SDN architecture, some control logic may be centralized in a controller rather than distributed among every switch.",
+      "example": "OSPF exchanges link-state information and produces a routing table that determines the next hop for IP destinations.",
+      "commands": [
+        {
+          "command": "show ip route",
+          "description": "View routes installed by control-plane protocols."
+        },
+        {
+          "command": "show ip protocols",
+          "description": "Review which IP routing processes are active."
+        }
+      ]
+    },
+    "Data Plane": {
+      "brief": "The data plane forwards actual user traffic according to tables and forwarding instructions.",
+      "detail": "Packets are matched by MAC, IP, or policy information and moved toward an exit interface. Fast forwarding depends on hardware or software forwarding tables populated from control-plane decisions.",
+      "example": "A switch receives an Ethernet frame, looks up the destination MAC in its forwarding table, and sends the frame out one port.",
+      "commands": [
+        {
+          "command": "show mac address-table",
+          "description": "Inspect entries used to forward Ethernet frames."
+        },
+        {
+          "command": "show interfaces <interface>",
+          "description": "Review operational and traffic counters for a forwarding interface."
+        }
+      ]
+    },
+    "Northbound APIs": {
+      "brief": "Northbound APIs let applications, orchestrators, and network-management systems send intent and receive network information from a controller.",
+      "detail": "The API typically abstracts device details and exposes network services or state at an application-facing level. REST, JSON, authentication, authorization, and API versioning are common considerations.",
+      "example": "An operations application sends a read request to obtain all network devices and their health state.",
+      "commands": [
+        {
+          "command": "curl -sS -H \"Accept: application/json\" https://controller.example/api/v1/devices",
+          "description": "Illustrative sample read-only request to a northbound API; authentication and URL vary by platform."
+        }
+      ],
+      "commandNote": "Never expose credentials or API tokens in shell history; use an approved secret store and the documented read-only endpoint."
+    },
+    "Southbound APIs": {
+      "brief": "Southbound interfaces connect an SDN controller to network devices for control, configuration, telemetry, or forwarding instructions.",
+      "detail": "Examples include NETCONF, RESTCONF, OpenFlow, gNMI, and vendor-specific APIs. The interface and protocol must be supported by both the controller and each managed device.",
+      "example": "A controller uses NETCONF to retrieve device configuration and YANG model state.",
+      "commands": [
+        {
+          "command": "ssh -V",
+          "description": "Check the local SSH client capability for NETCONF-capable management sessions."
+        },
+        {
+          "command": "show netconf-yang sessions",
+          "description": "Example read-only command on supported Cisco IOS XE devices to view NETCONF sessions."
+        }
+      ],
+      "commandNote": "Southbound protocols and commands vary by platform; use only protocols enabled and authorized on the target device."
+    }
+  },
+  "ai-ml": {
+    "Generative AI": {
+      "brief": "Generative AI creates new text, code, images, summaries, or other content from learned patterns.",
+      "detail": "In networking, it can draft documentation, explain output, or suggest troubleshooting steps, but it may also produce incorrect or unsupported information. Results require validation against the actual devices, vendor documentation, and change controls.",
+      "example": "A model summarizes router logs and proposes a diagnosis, then an engineer verifies it with show commands and evidence.",
+      "commands": [],
+      "commandNote": "Generative AI has no universal CLI; use it only through approved interfaces and never send confidential device data to an unapproved service."
+    },
+    "Predictive AI": {
+      "brief": "Predictive AI estimates a likely future state or event from historical and real-time data.",
+      "detail": "Network examples include forecasting utilization, predicting interface saturation, or estimating when a circuit may require attention. Predictions need representative training data and should include accuracy, confidence, and operational context.",
+      "example": "A model predicts a WAN link will exceed its capacity threshold next week and triggers a planning review, not an automatic unsafe change.",
+      "commands": [],
+      "commandNote": "Predictive AI uses platform-specific analytics tools rather than a universal CLI command."
+    },
+    "Machine Learning": {
+      "brief": "Machine learning is a method that learns patterns or predictions from data instead of relying only on fixed rules.",
+      "detail": "Supervised models learn labeled examples, while unsupervised models discover structure without labels. Networking applications can classify traffic, detect anomalies, or improve capacity planning, with training and validation separate from production use.",
+      "example": "Supervised training uses labeled normal and anomalous telemetry, and the resulting model scores new flow samples.",
+      "commands": [],
+      "commandNote": "No universal CLI applies; use approved analytics or ML platforms and avoid treating model output as an automatic configuration change."
+    }
+  },
+  "rest-api": {
+    "Authentication": {
+      "brief": "Authentication verifies the identity of a client before it uses an API.",
+      "detail": "Common mechanisms include API tokens, OAuth access tokens, certificates, and basic authentication for controlled legacy environments. Secrets must be protected, scoped to minimum privileges, rotated, and never committed to source control.",
+      "example": "A script obtains a short-lived bearer token from an identity provider and sends it only on requests to the approved API.",
+      "commands": [
+        {
+          "command": "curl -sS -H \"Authorization: Bearer <approved-token>\" https://api.example/v1/status",
+          "description": "Illustrative authorized read-only request; replace the URL and token source and never put a real secret directly in a shared command."
+        }
+      ],
+      "commandNote": "Authentication schemes differ by API; use the provider's documented method and environment secret storage."
+    },
+    "CRUD": {
+      "brief": "CRUD describes the four basic data operations: create, read, update, and delete.",
+      "detail": "REST APIs map CRUD conceptually to HTTP methods, although the exact mapping depends on resource design and API documentation. Read operations are safer for learning and include GET on individual resources or collections.",
+      "example": "GET /devices/100 retrieves a device record; DELETE /devices/100 would remove it and must be used only with explicit authorization.",
+      "commands": [
+        {
+          "command": "curl -sS -H \"Accept: application/json\" https://api.example/v1/devices/100",
+          "description": "Illustrative read-only GET for one device record."
+        },
+        {
+          "command": "curl -sS -H \"Accept: application/json\" https://api.example/v1/devices",
+          "description": "Illustrative read-only GET for a collection of devices."
+        }
+      ]
+    },
+    "HTTP Methods": {
+      "brief": "HTTP methods indicate the intended operation on an API resource.",
+      "detail": "GET reads a resource, POST commonly creates or triggers an operation, PUT replaces a resource, PATCH applies a partial update, and DELETE removes a resource. GET and HEAD should not change server state, and a client should inspect status codes and response bodies.",
+      "example": "GET /devices is read-only; POST /devices creates a record but should be restricted in a production network.",
+      "commands": [
+        {
+          "command": "curl -sS -I https://api.example/v1/status",
+          "description": "Send a HEAD-style headers-only request to a read-only status resource."
+        },
+        {
+          "command": "curl -sS -H \"Accept: application/json\" https://api.example/v1/status",
+          "description": "Use GET to read the resource as JSON."
+        }
+      ]
+    },
+    "Data Encoding": {
+      "brief": "API data encoding represents structured request and response content in a machine-readable format.",
+      "detail": "JSON and XML are common, and JSON over HTTP is widely used for network APIs. Data may also be encoded as form values or media such as file data, so the Content-Type and Accept headers should match the API contract.",
+      "example": "A client sends {\"name\":\"edge-1\"} with application/json and receives a JSON object containing the resource identifier.",
+      "commands": [
+        {
+          "command": "curl -sS -H \"Accept: application/json\" https://api.example/v1/status",
+          "description": "Request a JSON response from a read-only API resource."
+        }
+      ],
+      "commandNote": "Encoding is negotiated through HTTP headers and differs by API; always validate the response content type."
+    }
+  },
+  "configuration-management": {
+    "Ansible": {
+      "brief": "Ansible is an agentless automation tool that applies YAML playbooks to managed hosts through supported connections.",
+      "detail": "A control node processes inventory, variables, modules, and tasks, commonly using SSH for Linux or network modules and APIs for devices. Check mode and idempotent modules help test and minimize repeated changes.",
+      "example": "A playbook reads device inventory and verifies that a login banner matches the approved value.",
+      "commands": [
+        {
+          "command": "ansible-inventory --list",
+          "description": "Display parsed inventory and variables without changing managed devices."
+        },
+        {
+          "command": "ansible <host-group> --list-hosts",
+          "description": "List hosts that match an inventory group."
+        }
+      ],
+      "commandNote": "Ansible module names, connection types, and privileges must match the target platform and environment."
+    },
+    "Terraform": {
+      "brief": "Terraform is an infrastructure-as-code tool that declares desired resources and reconciles them through providers.",
+      "detail": "Configuration files describe resources, variables, dependencies, and provider settings; Terraform plans changes before applying them. State stores resource mappings and should be protected because it may contain sensitive values.",
+      "example": "A Terraform configuration declares a cloud virtual network and subnet, while a plan shows whether records will be created or changed.",
+      "commands": [
+        {
+          "command": "terraform fmt -check",
+          "description": "Check whether Terraform configuration files use canonical formatting."
+        },
+        {
+          "command": "terraform validate",
+          "description": "Validate configuration syntax and provider relationships without changing infrastructure."
+        }
+      ],
+      "commandNote": "terraform plan can reveal intended changes but must be run with approved provider credentials and a reviewed backend."
+    }
+  },
+  "json": {
+    "JSON Objects": {
+      "brief": "A JSON object is an unordered collection of string key and value pairs enclosed in braces.",
+      "detail": "Objects represent a resource or a set of named properties, and nested objects allow hierarchical data. Keys must be strings, and each key must be unique in valid, interoperable JSON.",
+      "example": "{\"device\":{\"name\":\"core-1\",\"role\":\"core\"}}",
+      "commands": [],
+      "commandNote": "JSON objects have no universal CLI; they are inspected or transformed by tools such as jq or API clients."
+    },
+    "JSON Arrays": {
+      "brief": "A JSON array is an ordered list of values enclosed in square brackets.",
+      "detail": "Array elements can be strings, numbers, objects, arrays, booleans, or null. Position is significant, but JSON does not itself define whether an element is also semantically linked to an index.",
+      "example": "[\"GigabitEthernet1/0/1\",\"GigabitEthernet1/0/2\"]",
+      "commands": [
+        {
+          "command": "echo '[\"edge-1\",\"edge-2\"]' | jq '.[0]'",
+          "description": "Example local jq read that prints the first array element."
+        }
+      ]
+    },
+    "Key-value Pairs": {
+      "brief": "A JSON key-value pair associates a quoted property name with a JSON value.",
+      "detail": "The colon separates a key from its value, and commas separate pairs in an object. Key names are strings and are used to retrieve or update individual properties.",
+      "example": "\"status\":\"up\" associates the key status with the string value up.",
+      "commands": [
+        {
+          "command": "echo '{\"status\":\"up\"}' | jq '.status'",
+          "description": "Use local jq to read one key-value property."
+        }
+      ]
+    },
+    "Data Types": {
+      "brief": "JSON supports strings, numbers, booleans, null, objects, and arrays as value types.",
+      "detail": "Strings use double quotes, numbers do not, true and false are lowercase booleans, and null represents no value. Applications must validate types because, for example, the string \"24\" is not the number 24.",
+      "example": "{\"interfaces\":24,\"enabled\":true,\"serial\":null}",
+      "commands": [
+        {
+          "command": "echo '{\"interfaces\":24,\"enabled\":true,\"serial\":null}' | jq '{interfaces, enabled, serial}'",
+          "description": "Example local jq read that prints several JSON value types."
+        }
+      ]
+    }
+  }
+}

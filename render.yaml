@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: netlearn-content-api
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm run api
+    healthCheckPath: /api/health
+    envVars:
+      - key: API_ADMIN_TOKEN
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: API_DATA_FILE
+        value: /var/data/content-store.json
+    disk:
+      name: netlearn-content-data
+      mountPath: /var/data
+      sizeGB: 1

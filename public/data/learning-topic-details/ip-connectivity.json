@@ -1,0 +1,208 @@
+{
+  "routing-table": {
+    "Routing Protocol Codes": {
+      "brief": "Routing protocol codes identify how each IPv4 route entered the routing table.",
+      "detail": "Cisco IOS prefixes route sources with codes such as C (connected), L (local), S (static), O (OSPF), D (EIGRP), and R (RIP). These codes help distinguish the origin of a route and are shown in the routing-table heading legend.",
+      "example": "An entry beginning with `O 10.10.0.0/16` came from OSPF, while `C 192.168.1.0/24 is directly connected` identifies a connected subnet.",
+      "commands": [
+        { "command": "show ip route", "description": "Display routes and their protocol codes; the legend explains the codes for the active IOS version." },
+        { "command": "show ip protocols", "description": "Summarize configured routing protocols and their interfaces and settings." }
+      ]
+    },
+    "Prefix": {
+      "brief": "A prefix is the network portion of an IP route expressed as an address block.",
+      "detail": "A route prefix identifies all addresses covered by the entry, while the mask or prefix length defines how many leading address bits belong to the network. Prefixes can range from a host-specific /32 to a default-route /0.",
+      "example": "The prefix `192.168.10.0/24` covers addresses 192.168.10.0 through 192.168.10.255.",
+      "commands": [
+        { "command": "show ip route", "description": "List learned and configured IPv4 prefixes." },
+        { "command": "show ip route 192.168.10.0", "description": "Check route lookup details for an IPv4 address in a laboratory network." }
+      ]
+    },
+    "Network Mask": {
+      "brief": "The network mask determines the size and boundary of an IP route prefix.",
+      "detail": "IOS commonly displays masks as prefix lengths, such as /24, or in dotted-decimal form on configuration commands. The mask separates the network portion from the host portion and must represent a valid contiguous network mask.",
+      "example": "255.255.255.0 is equivalent to /24 and leaves eight bits for hosts.",
+      "commands": [
+        { "command": "show ip route", "description": "View route prefixes and their prefix lengths." },
+        { "command": "show ip interface brief", "description": "Confirm interface IP addresses and masks." }
+      ]
+    },
+    "Next Hop": {
+      "brief": "The next hop is the adjacent router or interface used to forward a packet toward a destination.",
+      "detail": "An entry may use an IP next hop, an outgoing interface, or both. Connected routes require no router next hop, while recursive static and dynamic routes ultimately resolve through an address reachable on an interface.",
+      "example": "A route to 10.20.0.0/16 via 192.168.1.2 sends packets out the local interface toward router 192.168.1.2.",
+      "commands": [
+        { "command": "show ip route", "description": "Display each route's next hop or outgoing interface." },
+        { "command": "show ip cef", "description": "Inspect Cisco Express Forwarding adjacency information where CEF is supported." }
+      ]
+    },
+    "Administrative Distance": {
+      "brief": "Administrative distance is a router's trust value for routes from different sources.",
+      "detail": "A lower administrative distance is preferred when multiple routing sources provide a route to the same prefix. Common defaults include connected 0, static 1, OSPF 110, and external EIGRP 170, although platform configuration can change them.",
+      "example": "A static route with administrative distance 1 normally beats an OSPF route with distance 110 for the same prefix.",
+      "commands": [
+        { "command": "show ip route", "description": "Show the chosen route and, for some entries, administrative distance details." },
+        { "command": "show ip protocols", "description": "Review routing protocol information, including configured or default distance values." }
+      ]
+    },
+    "Metric": {
+      "brief": "A metric compares competing routes learned by the same routing protocol.",
+      "detail": "Administrative distance selects between route sources first; metric then chooses the preferred path among routes from that source. Metric values and their calculation differ by protocol, such as OSPF cost or RIP hop count.",
+      "example": "Within OSPF, a route across a lower-cost path is preferred over a route with a higher calculated cost.",
+      "commands": [
+        { "command": "show ip route", "description": "Display the selected route and protocol metric." },
+        { "command": "show ip ospf interface", "description": "Review OSPF interface cost and protocol settings on an IOS router." }
+      ]
+    },
+    "Gateway of Last Resort": {
+      "brief": "The gateway of last resort is the router's selected default-route next hop.",
+      "detail": "It is used only when no more specific route matches the destination. IOS derives this gateway from an installed default route, and a recursive next hop may require an additional route to resolve.",
+      "example": "With default route `0.0.0.0/0 via 203.0.113.1`, an unknown Internet destination is sent to 203.0.113.1.",
+      "commands": [
+        { "command": "show ip route", "description": "Check for the gateway of last resort and the default route entry." },
+        { "command": "show ip route 0.0.0.0", "description": "Inspect the exact IPv4 default-route lookup." }
+      ]
+    }
+  },
+  "forwarding-decision": {
+    "Longest Prefix Match": {
+      "brief": "Longest prefix match chooses the most specific route that contains the destination.",
+      "detail": "The router compares the destination against all matching route prefixes before considering route preference. A /24 route therefore wins over a /16 or /0 route for a destination in the /24, regardless of the preference of the less-specific route.",
+      "example": "For 10.1.1.8, a /24 route to 10.1.1.0/24 is more specific than a /16 route to 10.1.0.0/16.",
+      "commands": [
+        { "command": "show ip route 10.1.1.8", "description": "Identify the IPv4 route IOS selects for this destination." },
+        { "command": "show ip cef 10.1.1.8", "description": "Inspect CEF forwarding details for the destination where supported." }
+      ]
+    },
+    "Administrative Distance": {
+      "brief": "Administrative distance breaks a tie between routes from different sources to the same prefix.",
+      "detail": "After longest-prefix match identifies matching routes, IOS compares their administrative distances. The lower value indicates a preferred source; equal-distance routes may then be evaluated by the routing protocol or ECMP rules.",
+      "example": "For 10.0.0.0/24, a static route at distance 1 is preferred to an OSPF route at distance 110.",
+      "commands": [
+        { "command": "show ip route 10.0.0.0", "description": "Review candidate route information and the selected source." },
+        { "command": "show ip protocols", "description": "Check protocol administrative-distance settings and route sources." }
+      ]
+    },
+    "Routing Protocol Metric": {
+      "brief": "A routing protocol metric ranks paths offered by the same protocol.",
+      "detail": "If several routes remain after prefix and administrative-distance comparison, the protocol's metric determines the best path. Metric meaning is protocol-specific, and only routes of the same protocol source are normally compared in this step.",
+      "example": "An OSPF route with cost 20 is preferred over an alternate OSPF route with cost 40, subject to equal-cost and feasibility rules.",
+      "commands": [
+        { "command": "show ip route 10.0.0.0", "description": "View the route selected and its protocol metric." },
+        { "command": "show ip ospf interface brief", "description": "Inspect OSPF interface costs used to calculate a path." },
+        { "command": "show ip eigrp topology", "description": "Inspect EIGRP feasible distances and alternatives on platforms that support EIGRP." }
+      ]
+    }
+  },
+  "static-routing": {
+    "Default Route": {
+      "brief": "A default route matches every IPv4 or IPv6 destination when no more specific route exists.",
+      "detail": "Configure it for an exit point when a router need not learn every destination, such as an Internet or branch edge. The next-hop address must be reachable through a connected interface; recursive routes remain unusable if that next hop fails.",
+      "example": "A branch router can send all unmatched IPv4 traffic to its ISP gateway with `ip route 0.0.0.0 0.0.0.0 203.0.113.1`.",
+      "commands": [
+        { "command": "ip route 0.0.0.0 0.0.0.0 203.0.113.1", "description": "Configure an IPv4 default route in global configuration mode." },
+        { "command": "show ip route 0.0.0.0", "description": "Verify the installed IPv4 default route." }
+      ]
+    },
+    "Network Route": {
+      "brief": "A network route provides a manually configured path to an entire IP subnet or prefix.",
+      "detail": "It specifies a destination network, mask or prefix length, and a next-hop address or interface. Static network routes are predictable and useful for stub networks, but they require manual updates when topology changes.",
+      "example": "`ip route 10.20.0.0 255.255.0.0 192.168.1.2` reaches 10.20.0.0/16 through 192.168.1.2.",
+      "commands": [
+        { "command": "ip route 10.20.0.0 255.255.0.0 192.168.1.2", "description": "Configure an IPv4 network route in global configuration mode." },
+        { "command": "show ip route static", "description": "Verify the static IPv4 route entries." }
+      ]
+    },
+    "Host Route": {
+      "brief": "A host route identifies one exact IPv4 or IPv6 host address.",
+      "detail": "An IPv4 host route uses a /32 mask, and an IPv6 host route uses a /128 prefix. It is more specific than network routes and may be used for policy, access design, management, or a static route requirement.",
+      "example": "`ip route 192.0.2.50 255.255.255.255 192.168.1.2` sends traffic to only 192.0.2.50 via 192.168.1.2.",
+      "commands": [
+        { "command": "ip route 192.0.2.50 255.255.255.255 192.168.1.2", "description": "Configure an exact IPv4 /32 host route." },
+        { "command": "show ip route 192.0.2.50", "description": "Verify which route is selected for the host." }
+      ]
+    },
+    "Floating Static Route": {
+      "brief": "A floating static route remains as a backup because its administrative distance is higher than the preferred route.",
+      "detail": "The backup route is not installed as the forwarding route while the preferred route is valid. When the preferred route disappears, the floating route can be installed and provide reachability, subject to next-hop reachability and other route rules.",
+      "example": "`ip route 10.10.0.0 255.255.0.0 198.51.100.2 200` backs up a primary dynamic route to the same /16.",
+      "commands": [
+        { "command": "ip route 10.10.0.0 255.255.0.0 198.51.100.2 200", "description": "Configure a floating IPv4 static route with administrative distance 200." },
+        { "command": "show ip route 10.10.0.0", "description": "Verify whether the preferred or floating route is active." }
+      ]
+    }
+  },
+  "ospf": {
+    "Neighbor Adjacencies": {
+      "brief": "OSPF neighbors exchange database information after parameters allow them to form a full adjacency.",
+      "detail": "Neighbors initially move through states such as Down, Init, 2-Way, ExStart, Exchange, Loading, and Full. Hello settings and area compatibility must match, and authentication, MTU, subnet, and network type differences can prevent progress.",
+      "example": "On a broadcast segment, a neighbor in 2-Way exchanges its view with the DROther, while the DR and BDR establish Full adjacency with eligible routers.",
+      "commands": [
+        { "command": "show ip ospf neighbor", "description": "Check neighbor IDs, interfaces, roles, and adjacency states." },
+        { "command": "show ip ospf interface brief", "description": "Review OSPF interface areas, states, and network types." }
+      ]
+    },
+    "Point-to-point": {
+      "brief": "Point-to-point OSPF links connect exactly two routers without a DR or BDR election.",
+      "detail": "IOS may use network type point-to-point on serial or explicitly typed interfaces. Both endpoints form adjacency directly and normally advertise the link; no broadcast DR/BDR process is used on that segment.",
+      "example": "A WAN link on `GigabitEthernet0/0` can use `ip ospf network point-to-point` when the link is a true one-to-one topology.",
+      "commands": [
+        { "command": "ip ospf network point-to-point", "description": "Set an interface to point-to-point network type in interface configuration mode." },
+        { "command": "show ip ospf interface GigabitEthernet0/0", "description": "Verify network type and OSPF interface state; substitute the actual interface name." }
+      ]
+    },
+    "Broadcast Networks": {
+      "brief": "OSPF broadcast networks are multiaccess Ethernet segments that elect a DR and BDR.",
+      "detail": "The DR represents the segment for database synchronization and flooding, and the BDR provides backup. Other routers become DROthers and exchange OSPF database information primarily with the DR and BDR.",
+      "example": "Three routers on the same Ethernet VLAN use the 224.0.0.5 and 224.0.0.6 multicast groups and elect roles for the segment.",
+      "commands": [
+        { "command": "show ip ospf interface brief", "description": "View interfaces and their OSPF network types and states." },
+        { "command": "show ip ospf interface GigabitEthernet0/1", "description": "Verify the DR, BDR, priority, and state on a broadcast interface." }
+      ]
+    },
+    "DR and BDR Selection": {
+      "brief": "OSPF elects a DR and BDR on broadcast and other eligible multiaccess segments.",
+      "detail": "Routers with priority 0 cannot become DR or BDR; otherwise a higher interface priority wins. If priorities tie, the highest OSPF router ID becomes DR and the next highest becomes BDR, subject to the eligibility and current-election rules.",
+      "example": "On a VLAN, priority 100 wins over the default priority 1, and an ID tie is then resolved by the router ID.",
+      "commands": [
+        { "command": "ip ospf priority 100", "description": "Set interface DR/BDR election priority in interface configuration mode." },
+        { "command": "show ip ospf interface GigabitEthernet0/1", "description": "Display the elected DR and BDR and local priority." },
+        { "command": "clear ip ospf process", "description": "Restart OSPF only in an authorized lab or maintenance window; this can disrupt routing." }
+      ]
+    },
+    "Router ID": {
+      "brief": "The OSPF router ID is a 32-bit identifier used to uniquely identify an OSPF router.",
+      "detail": "IOS selects a configured router ID first; otherwise it commonly uses the highest IPv4 address on a loopback or another interface, depending on the platform and state. The ID should be planned for stability and uniqueness and normally is not a route prefix.",
+      "example": "`router-id 1.1.1.1` manually identifies a router as 1.1.1.1 within the OSPF process.",
+      "commands": [
+        { "command": "router ospf 1", "description": "Enter the OSPF process configuration context on IOS and IOS XE." },
+        { "command": "router-id 1.1.1.1", "description": "Configure the OSPF router ID under the OSPF process; availability and syntax are standard for IOS." },
+        { "command": "show ip ospf", "description": "Verify the active router ID and OSPF process information." },
+        { "command": "clear ip ospf process", "description": "Reinitialize OSPF when a router-ID change requires activation; use only during a maintenance window." }
+      ]
+    }
+  },
+  "fhrp": {
+    "Purpose": {
+      "brief": "A First Hop Redundancy Protocol provides a resilient default gateway for local hosts.",
+      "detail": "It presents hosts with a virtual IP address and virtual MAC address instead of one router's physical gateway address. When the active gateway fails, a standby router assumes forwarding for the virtual address without requiring host reconfiguration.",
+      "example": "Hosts use 192.168.10.1 as their gateway while HSRP, VRRP, or GLBP assigns that virtual gateway role to an active or master device.",
+      "commands": [],
+      "commandNote": "FHRP selection and verification are protocol-specific. Use the protocol's IOS/IOS XE commands, such as `show standby` for HSRP, `show vrrp` for VRRP, or `show glbp` for GLBP, where that protocol is supported."
+    },
+    "Functions": {
+      "brief": "FHRPs elect gateway roles, exchange health state, and transfer the virtual gateway address.",
+      "detail": "One device becomes active or master to forward traffic for the virtual IP, while backup devices monitor it. Priority, preemption, tracking, timers, and authentication determine which device wins and how quickly failover occurs.",
+      "example": "HSRP standby tracking can lower priority when an upstream interface fails, allowing a healthier peer to become active.",
+      "commands": [],
+      "commandNote": "No single universal CLI command configures or verifies all FHRPs. The exact commands depend on HSRP, VRRP, or GLBP and the IOS/IOS XE feature set."
+    },
+    "Concepts": {
+      "brief": "FHRP concepts distinguish virtual gateway identity, active forwarding, standby state, and load-sharing behavior.",
+      "detail": "The virtual IP is the hosts' gateway, while each router retains its own physical IP and interface address. HSRP and VRRP primarily provide active/standby resilience, whereas GLBP can distribute hosts across different active virtual-forwarder assignments.",
+      "example": "With HSRP, one router forwards; with GLBP, up to four virtual forwarders on supported designs can share LAN forwarding.",
+      "commands": [],
+      "commandNote": "FHRP operation is configuration-dependent and implementation-specific; use the protocol-specific verification commands for the platform and software release."
+    }
+  }
+}

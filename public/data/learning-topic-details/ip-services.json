@@ -1,0 +1,450 @@
+{
+  "nat": {
+    "Static NAT": {
+      "brief": "Static NAT permanently maps one inside address to one outside address.",
+      "detail": "The mapping is bidirectional and remains in place regardless of whether traffic is currently flowing. Static NAT is commonly used to expose a server with a fixed public address while retaining a private inside address.",
+      "example": "A web server at 10.0.1.10 can always use 203.0.113.10 from outside, with both addresses configured as a static mapping.",
+      "commands": [
+        {
+          "command": "ip nat inside source static 10.0.1.10 203.0.113.10",
+          "description": "Creates a permanent one-to-one IPv4 NAT mapping; enter global configuration mode and configure the participating interfaces separately."
+        },
+        {
+          "command": "show ip nat translations",
+          "description": "Displays active and configured address translations."
+        }
+      ]
+    },
+    "Dynamic NAT": {
+      "brief": "Dynamic NAT temporarily assigns an inside host a public address from a pool.",
+      "detail": "Each address translation is created when traffic matches an access list and a public address is available. The mapping remains active for a configurable timeout or while traffic is flowing, and an address is returned to the pool when no longer needed.",
+      "example": "Private users in 10.0.1.0/24 may receive addresses from 203.0.113.20 through 203.0.113.30, with only one public address per active translation.",
+      "commands": [
+        {
+          "command": "ip nat pool PUBLIC_POOL 203.0.113.20 203.0.113.30 netmask 255.255.255.0",
+          "description": "Defines an available public address range for dynamic NAT; enter global configuration mode."
+        },
+        {
+          "command": "ip nat inside source list NAT_ACL pool PUBLIC_POOL",
+          "description": "Links matched inside traffic to the pool; NAT_ACL must permit the intended private source networks."
+        },
+        {
+          "command": "show ip nat statistics",
+          "description": "Shows interface roles, pool use, translation counters, and failures."
+        }
+      ]
+    },
+    "Inside Source NAT": {
+      "brief": "Inside source NAT translates private source addresses when inside hosts communicate outside.",
+      "detail": "Inside source NAT defines which local address is translated and how, while the interfaces are labeled as inside or outside. It is the most common source-NAT use case and can use a pool or overload mapping.",
+      "example": "For access from a 10.0.0.0/8 LAN to the internet, label the LAN interface as ip nat inside and the ISP-facing interface as ip nat outside.",
+      "commands": [
+        {
+          "command": "interface GigabitEthernet0/0",
+          "description": "Selects the LAN interface; replace the interface name for the platform."
+        },
+        {
+          "command": "ip nat inside",
+          "description": "Marks traffic entering this interface as inside for NAT processing."
+        },
+        {
+          "command": "interface GigabitEthernet0/1",
+          "description": "Selects the WAN or outside interface; replace the interface name for the platform."
+        },
+        {
+          "command": "ip nat outside",
+          "description": "Marks this interface as the outside side of NAT."
+        }
+      ]
+    },
+    "NAT Pools": {
+      "brief": "A NAT pool is a range of public addresses assigned dynamically to translated inside hosts.",
+      "detail": "The pool size determines how many simultaneous translations can exist when PAT is not used. Pool exhaustion denies new translations until an address becomes available; prefix-length can replace netmask on platforms that support that syntax.",
+      "example": "A 10-address pool supports up to 10 simultaneous basic dynamic-NAT translations, while PAT could support many hosts using source port reuse.",
+      "commands": [
+        {
+          "command": "ip nat pool PUBLIC_POOL 203.0.113.20 203.0.113.30 prefix-length 29",
+          "description": "Defines a pool with a contiguous range and a /29 address prefix; use netmask if required by the IOS release."
+        },
+        {
+          "command": "show ip nat pools",
+          "description": "Verifies pool configuration and address allocation."
+        }
+      ]
+    }
+  },
+  "ntp": {
+    "NTP Client": {
+      "brief": "An NTP client synchronizes the device clock from configured time sources.",
+      "detail": "The client exchanges timestamps with servers and gradually adjusts or steps its clock according to stratum, delay, and reachability. Multiple servers improve resilience, and iburst can shorten initial synchronization.",
+      "example": "A campus router can point to 192.0.2.123 and 192.0.2.124 as redundant NTP sources.",
+      "commands": [
+        {
+          "command": "ntp server 192.0.2.123 iburst",
+          "description": "Configures an IPv4 NTP server and requests rapid initial synchronization."
+        },
+        {
+          "command": "show ntp associations",
+          "description": "Displays configured peers and their reachability and stratum status."
+        },
+        {
+          "command": "show ntp status",
+          "description": "Checks whether the local clock is synchronized and identifies the selected server."
+        }
+      ]
+    },
+    "NTP Server": {
+      "brief": "An NTP server supplies clock information to clients or downstream devices.",
+      "detail": "A dedicated external or upstream server is preferred because an authoritative stratum value should reflect a trusted reference. On IOS, ntp master can operate a local server, but it is normally a fallback and should not be assigned a falsely low stratum.",
+      "example": "Two distribution switches may synchronize from the internet or a corporate time appliance, then provide time to access switches.",
+      "commands": [
+        {
+          "command": "ntp master 5",
+          "description": "Configures this IOS device as an NTP server at stratum 5 only when its local clock is the intended reference."
+        },
+        {
+          "command": "show ntp associations",
+          "description": "Verifies which upstream server or peer the device is using."
+        },
+        {
+          "command": "ntp server 192.0.2.123 prefer",
+          "description": "Marks an upstream server as preferred; syntax may vary by platform and is usually added by license or release."
+        }
+      ]
+    }
+  },
+  "dhcp-dns": {
+    "DHCP Working": {
+      "brief": "DHCP dynamically assigns IP configuration to clients through Discover, Offer, Request, and Ack messages.",
+      "detail": "A DHCP client broadcasts discovery and the server replies with an offered address, lease duration, subnet mask, default gateway, and DNS options. The client requests an offer and receives confirmation, then renews before the lease expires.",
+      "example": "A new laptop receives 192.0.2.25/24, the 192.0.2.1 default gateway, and DNS server 192.0.2.53 for a 24-hour lease.",
+      "commands": [
+        {
+          "command": "ip address dhcp",
+          "description": "Configures an IOS interface to obtain IPv4 configuration by DHCP; enter interface configuration mode."
+        },
+        {
+          "command": "show dhcp lease",
+          "description": "Displays DHCP lease details received by the interface on supported IOS platforms."
+        }
+      ]
+    },
+    "DNS Resolution": {
+      "brief": "DNS translates human-readable names into IP addresses and other resource records.",
+      "detail": "A resolver sends a recursive or iterative query to configured DNS servers and caches the returned record according to its TTL. Cisco devices use DNS for name resolution only after a resolver is configured, while hosts rely on DNS for names and application reachability.",
+      "example": "Resolving www.example.com returns an A or AAAA record such as 192.0.2.80 or 2001:db8::80.",
+      "commands": [
+        {
+          "command": "ip name-server 192.0.2.53",
+          "description": "Configures the IPv4 DNS resolver address on supported IOS or IOS XE devices."
+        },
+        {
+          "command": "show hosts",
+          "description": "Shows cached DNS names and name-resolution configuration."
+        }
+      ]
+    },
+    "DHCP vs DNS": {
+      "brief": "DHCP assigns network configuration while DNS resolves names to network identifiers.",
+      "detail": "DHCP operates over UDP 67 and 68 to lease addresses and options to clients. DNS commonly uses UDP or TCP 53 to answer name and service queries, and it does not assign a host an interface address or default gateway.",
+      "example": "DHCP gives a laptop its address and DNS server, while DNS then converts a server name into the address used by the application.",
+      "commands": [],
+      "commandNote": "No universal CLI is required because this is a protocol-comparison concept. Use show dhcp lease and show hosts on IOS to inspect client configuration and DNS resolver state."
+    }
+  },
+  "snmp": {
+    "SNMP Components": {
+      "brief": "SNMP uses managers, agents, and management information bases to exchange network status.",
+      "detail": "The manager queries or receives notifications, the agent on a managed device exposes data, and an MIB defines the object names and values. SNMPv3 should be preferred because it adds identity authentication and privacy; community-based versions have weaker security.",
+      "example": "An SNMP manager polls router interface counters every five minutes and receives an alert if a link state changes.",
+      "commands": [
+        {
+          "command": "snmp-server community <READ_ONLY_COMMUNITY> RO",
+          "description": "Example legacy read-only SNMPv1/v2c configuration; replace the community string and prefer SNMPv3 where supported."
+        },
+        {
+          "command": "show snmp",
+          "description": "Displays SNMP engine and configured service status on supported IOS devices."
+        }
+      ]
+    },
+    "Network Monitoring": {
+      "brief": "Network monitoring observes reachability, utilization, errors, configuration state, and events.",
+      "detail": "Monitoring may use polling, SNMP traps or informs, NetFlow or IPFIX, logging, and synthetic tests. Trends and thresholds provide context for faults, but monitoring should be combined with baselines and validated alert actions.",
+      "example": "A collector alerts when interface utilization exceeds 80 percent for 10 minutes and retrieves the configuration when a change is logged.",
+      "commands": [
+        {
+          "command": "show interfaces",
+          "description": "Reviews interface state, traffic counters, drops, and errors."
+        },
+        {
+          "command": "show processes cpu sorted",
+          "description": "Displays CPU utilization and top processes; command support and sorting options vary by platform."
+        }
+      ]
+    }
+  },
+  "syslog": {
+    "Syslog Facilities": {
+      "brief": "Syslog facilities identify the source or subsystem that generated a message.",
+      "detail": "Facilities include broad categories such as kernel, mail, authentication, and system daemons. A Cisco-like local facility can identify the origin category for local routing and logging policy; exact facility names and local numbering depend on the platform.",
+      "example": "A router may send interface and routing events as local facility messages to a collector for filtering and retention.",
+      "commands": [],
+      "commandNote": "There is no single universal IOS command for facility value theory. Use show logging to verify locally enabled logging and display recent buffered messages."
+    },
+    "Severity Levels": {
+      "brief": "Syslog severity levels rank messages from emergency 0 through debug 7.",
+      "detail": "The numeric scale is inverted: 0 is Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, and 7 Debug. A severity threshold may include the selected level and numerically more severe lower levels.",
+      "example": "Logging at warning level 4 normally emits severity 0 through 4, while debug level 7 emits all syslog levels.",
+      "commands": [
+        {
+          "command": "show logging",
+          "description": "Displays syslog settings and buffered messages; severity labels and buffer support vary by IOS release."
+        }
+      ]
+    }
+  },
+  "dhcp-relay": {
+    "DHCP Client Configuration": {
+      "brief": "A DHCP client interface requests an address and configuration options from a DHCP server or relay.",
+      "detail": "The command ip address dhcp places a router interface into client mode, allowing it to request an IPv4 lease. The client must have broadcast reachability or a relay must forward the request across routed boundaries.",
+      "example": "A WAN router interface can use ip address dhcp to receive its public or management address from an ISP DHCP server.",
+      "commands": [
+        {
+          "command": "interface GigabitEthernet0/0",
+          "description": "Selects the interface that should act as the DHCP client; replace the interface name for the platform."
+        },
+        {
+          "command": "ip address dhcp",
+          "description": "Enables IPv4 DHCP client operation on the selected interface."
+        },
+        {
+          "command": "show dhcp lease",
+          "description": "Shows lease information on supported IOS or IOS XE platforms."
+        }
+      ]
+    },
+    "DHCP Relay Configuration": {
+      "brief": "A DHCP relay forwards client requests from a local subnet to a DHCP server on another network.",
+      "detail": "The relay listens for broadcasts on the client-facing interface and unicasts the request toward the configured server address. It adds relay agent information and preserves the original gateway/relay address so the server can select the correct subnet scope.",
+      "example": "An access VLAN interface can relay 10.2.10.0/24 requests to DHCP server 10.1.1.20 using ip helper-address.",
+      "commands": [
+        {
+          "command": "interface GigabitEthernet0/1.210",
+          "description": "Selects the routed VLAN or subinterface; replace it with the local client-facing interface."
+        },
+        {
+          "command": "ip helper-address 10.1.1.20",
+          "description": "Forwards DHCP broadcasts toward the specified IPv4 DHCP server."
+        },
+        {
+          "command": "show ip interface GigabitEthernet0/1.210",
+          "description": "Verifies relay and other helper settings on the selected interface."
+        }
+      ]
+    }
+  },
+  "qos": {
+    "Classification": {
+      "brief": "Classification identifies traffic using fields or application information so it can receive a policy.",
+      "detail": "A device can classify by access-group, DSCP or precedence, source or destination address, port, protocol, VLAN, or application. Classification occurs before queue and bandwidth actions and should be performed consistently at the intended trust boundary.",
+      "example": "Voice and video traffic can be placed into distinct class maps based on DSCP EF and AF values.",
+      "commands": [
+        {
+          "command": "class-map match-any VOICE",
+          "description": "Creates a class matching any configured expression; enter policy-map configuration after adding match statements."
+        },
+        {
+          "command": "match dscp ef",
+          "description": "Matches Expedited Forwarding DSCP in a class map on compatible IOS platforms."
+        }
+      ]
+    },
+    "Marking": {
+      "brief": "Marking writes a QoS label into a packet or frame for downstream devices to recognize.",
+      "detail": "Marking can set IP DSCP or precedence, and switches may mark CoS for VLAN Ethernet frames. The downstream network should trust markings only from known sources or first classify and mark at the network edge.",
+      "example": "A policy can mark interactive voice with EF and avoid trusting unverified client CoS markings.",
+      "commands": [
+        {
+          "command": "policy-map EDGE_POLICY",
+          "description": "Creates or enters a QoS policy-map; the exact supported syntax depends on hardware and IOS release."
+        },
+        {
+          "command": "set dscp ef",
+          "description": "Sets DSCP EF on matching traffic inside a policy-map class."
+        },
+        {
+          "command": "service-policy output EDGE_POLICY",
+          "description": "Applies the policy in the outbound direction on a supported interface or subinterface."
+        }
+      ]
+    },
+    "Queuing": {
+      "brief": "Queuing stores packets temporarily and decides their forwarding order when congestion occurs.",
+      "detail": "Scheduling can include priority queueing for delay-sensitive traffic and class-based weighted queues for different classes. Queues prevent all traffic from sharing the same immediate buffer and are usually combined with congestion management and shaping.",
+      "example": "Voice is placed in a low-latency priority queue while bulk data uses an ordinary weighted queue.",
+      "commands": [
+        {
+          "command": "show policy-map interface GigabitEthernet0/0",
+          "description": "Displays class counters and queue statistics for an applied QoS policy; interface names and fields vary."
+        },
+        {
+          "command": "priority percent 10",
+          "description": "Example priority queue setting inside a class; supported bandwidth units and platform syntax vary."
+        }
+      ]
+    },
+    "Congestion": {
+      "brief": "Congestion occurs when offered traffic exceeds available queue or link capacity.",
+      "detail": "Without controls, buffers fill and packets are dropped, increasing delay and packet loss. Congestion management schedules queued traffic, while congestion avoidance can proactively drop less important traffic before buffers become exhausted.",
+      "example": "During a saturated WAN uplink, long TCP transfers can crowd out interactive traffic unless QoS protects it.",
+      "commands": [
+        {
+          "command": "show policy-map interface",
+          "description": "Checks drops, queue depth, and class activity for a policy applied to an interface."
+        },
+        {
+          "command": "show interfaces GigabitEthernet0/0",
+          "description": "Reviews input and output drops and link status on the selected interface."
+        }
+      ]
+    },
+    "Policing": {
+      "brief": "Policing monitors traffic rate and takes an action when a configured token bucket limit is exceeded.",
+      "detail": "A police action may transmit, drop, or re-mark out-of-profile traffic. Policing is typically stricter than shaping because excess packets are immediately discarded or changed rather than being queued for later transmission.",
+      "example": "A 10 Mbps class can allow burst traffic briefly, then drop or mark excessive packets according to the policy.",
+      "commands": [
+        {
+          "command": "police 10000000 625000 exceed-action drop",
+          "description": "Example police action using 10 Mbps and 625,000 bits burst inside a policy class; platform-supported units vary."
+        },
+        {
+          "command": "show policy-map interface GigabitEthernet0/0",
+          "description": "Displays conforming, exceeding, and violating packet counters where supported."
+        }
+      ]
+    },
+    "Shaping": {
+      "brief": "Shaping limits the transmission rate and buffers excess packets for later transmission.",
+      "detail": "Unlike policing, shaping smooths bursts to avoid sending beyond a target rate, but queuing delay can occur. It is useful near WAN boundaries where the shaping rate should account for real link capacity and overhead.",
+      "example": "A branch can shape its internet egress to 90 Mbps so it does not continuously overload an 100 Mbps circuit.",
+      "commands": [
+        {
+          "command": "shape average 90000000",
+          "description": "Example class or interface traffic-shaping rate in bps; supported syntax and overhead features differ by IOS XE platform."
+        },
+        {
+          "command": "show policy-map interface GigabitEthernet0/0",
+          "description": "Verifies shaping policy activity and queued or dropped packets."
+        }
+      ]
+    }
+  },
+  "ssh": {
+    "SSH Configuration": {
+      "brief": "SSH configuration enables encrypted remote management with a local identity and authentication.",
+      "detail": "IOS requires a unique hostname and domain name to generate a persistent RSA or ECDSA host key. A local or AAA user is then permitted on VTY lines, and transport is restricted to SSH.",
+      "example": "A router named RTR1 in example.com creates a host key and accepts SSH on VTY lines with a local administrator account.",
+      "commands": [
+        {
+          "command": "hostname RTR1",
+          "description": "Sets the device hostname required for many SSH key-generation flows."
+        },
+        {
+          "command": "ip domain-name example.com",
+          "description": "Sets the domain name used with RSA or ECDSA host-key generation."
+        },
+        {
+          "command": "crypto key generate rsa modulus 2048",
+          "description": "Generates an RSA host key; some platforms may prefer ECDSA or require a minimum key size."
+        },
+        {
+          "command": "username admin privilege 15 secret <STRONG_SECRET>",
+          "description": "Creates a local administrator account; replace the placeholder with a strong secret and consider AAA."
+        },
+        {
+          "command": "line vty 0 15",
+          "description": "Selects all available VTY lines; the supported line range varies by platform."
+        },
+        {
+          "command": "login local",
+          "description": "Uses the local or previously configured AAA authentication database for VTY login."
+        },
+        {
+          "command": "transport input ssh",
+          "description": "Restricts remote VTY access to SSH instead of allowing Telnet."
+        }
+      ]
+    },
+    "SSH Verification": {
+      "brief": "SSH verification confirms the server configuration and active remote sessions.",
+      "detail": "Verification should check enabled SSH support, host-key and authentication settings, listening status, and the remote session itself. Session output can reveal who is connected and whether a disconnection or failed login occurred.",
+      "example": "From a workstation, ssh admin@192.0.2.1 can test access before show ssh confirms the active session.",
+      "commands": [
+        {
+          "command": "show ip ssh",
+          "description": "Displays SSH server support and negotiated version settings on IOS or IOS XE."
+        },
+        {
+          "command": "show ssh",
+          "description": "Lists active incoming and outgoing SSH sessions on supported platforms."
+        },
+        {
+          "command": "ssh -l admin 192.0.2.1",
+          "description": "Example SSH client command from a device or workstation; syntax varies by client OS."
+        }
+      ]
+    }
+  },
+  "file-transfer": {
+    "TFTP": {
+      "brief": "TFTP is a simple, unauthenticated UDP file-transfer method commonly used for Cisco images and configuration backups.",
+      "detail": "TFTP uses UDP and has no built-in authentication or encryption, so it should be limited to controlled management networks. Cisco copy syntax can transfer running or startup configuration and files while a separate TFTP server stores or serves the content.",
+      "example": "copy tftp: flash: may download an IOS XE image named c8000.bin from a TFTP server 192.0.2.100.",
+      "commands": [
+        {
+          "command": "copy tftp://192.0.2.100/c8000.bin flash:",
+          "description": "Example TFTP image copy; first verify destination space and exact filename, and replace the URI and filesystem for the platform."
+        },
+        {
+          "command": "copy running-config tftp://192.0.2.100/rtr1-config.txt",
+          "description": "Backs up the active configuration to a TFTP server; ensure the server is writable and the management path is controlled."
+        }
+      ]
+    },
+    "FTP": {
+      "brief": "FTP transfers files using the FTP protocol and provides credentials but normally lacks transport encryption.",
+      "detail": "Cisco IOS can act as an FTP client through copy commands, but credentials and file content may be exposed because traditional FTP does not encrypt the session. SFTP or SCP is preferable when supported, while an FTP server may still be needed for legacy workflows.",
+      "example": "A backup may upload startup-config.txt to an authenticated FTP server before an image upgrade.",
+      "commands": [
+        {
+          "command": "copy flash:c8000.bin ftp://username:password@192.0.2.101/c8000.bin",
+          "description": "Example legacy FTP upload; credentials and syntax vary, and placing passwords in CLI history or configuration is a security risk."
+        },
+        {
+          "command": "show ftp",
+          "description": "Displays FTP client status or configuration on platforms that support this IOS command."
+        }
+      ]
+    },
+    "File Transfer Capabilities": {
+      "brief": "Cisco devices support file transfer by copying between local filesystems and supported network or removable sources.",
+      "detail": "Common destinations include flash:, bootflash:, nvram:, usbflash:, TFTP, FTP, SFTP, SCP, and HTTP in some platforms or releases. The available URLs and authentication methods depend on the device model and image, so verify supported destinations before an upgrade.",
+      "example": "A switch may copy its startup configuration to nvram:, then copy a signed image from a secure USB or HTTPS-capable source.",
+      "commands": [
+        {
+          "command": "show file systems",
+          "description": "Lists available local filesystems and their usable and free space."
+        },
+        {
+          "command": "dir flash:",
+          "description": "Lists files on flash; replace the filesystem name with one shown by show file systems."
+        },
+        {
+          "command": "copy running-config startup-config",
+          "description": "Stores the active configuration locally in NVRAM or the platform-equivalent startup location."
+        }
+      ]
+    }
+  }
+}

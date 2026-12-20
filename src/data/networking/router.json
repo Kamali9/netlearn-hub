@@ -1,0 +1,100 @@
+
+{
+  "id": "router",
+  "code": "1.1.1",
+  "title": "Routers",
+  "category": "Network Components",
+  "certification": ["CCNA", "CCNP"],
+  "overview": {
+    "definition": "A router is a networking device that connects different networks and forwards packets based on destination IP addresses.",
+    "purpose": "Routers allow devices in different networks to communicate with each other.",
+    "example": "A home router connects your local devices to the internet."
+  },
+  "classification": {
+    "title": "Router Classification",
+    "description": "Routers can be classified based on their role and implementation.",
+    "items": [
+      {
+        "id": "core-router",
+        "name": "Core Router",
+        "description": "Connects major network segments and forwards traffic within a large network.",
+        "example": "Used in large enterprise and service provider backbones."
+      },
+      {
+        "id": "edge-router",
+        "name": "Edge Router",
+        "description": "Connects an internal network to an external network.",
+        "example": "Connects an enterprise network to an ISP."
+      },
+      {
+        "id": "wireless-router",
+        "name": "Wireless Router",
+        "description": "Combines routing and wireless access point functionality.",
+        "example": "Commonly used in homes and small offices."
+      },
+      {
+        "id": "virtual-router",
+        "name": "Virtual Router",
+        "description": "Provides routing functionality through software.",
+        "example": "Used in virtualized and cloud environments."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "working",
+      "title": "How Does a Router Work?",
+      "content": [
+        "Receives a network packet.",
+        "Checks the destination IP address.",
+        "Looks up the destination in its routing table.",
+        "Selects the appropriate next hop or outgoing interface.",
+        "Forwards the packet towards its destination."
+      ]
+    },
+    {
+      "id": "routing-table",
+      "title": "Routing Table",
+      "content": [
+        "A routing table stores information about reachable networks.",
+        "Routers use this information to select the best available route."
+      ]
+    },
+    {
+      "id": "routing-types",
+      "title": "Routing Types",
+      "content": [
+        "Static Routing",
+        "Dynamic Routing",
+        "Default Routing"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "command": "show ip route",
+      "description": "Displays the IPv4 routing table."
+    },
+    {
+      "command": "show ip interface brief",
+      "description": "Displays interface status and IP addresses."
+    },
+    {
+      "command": "show running-config",
+      "description": "Displays the current running configuration."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the primary purpose of a router?",
+      "options": [
+        "Connect devices within the same LAN only",
+        "Forward packets between different networks",
+        "Assign MAC addresses",
+        "Convert digital signals to analog"
+      ],
+      "answer": 1,
+      "explanation": "A router forwards packets between networks using IP addressing and routing information."
+    }
+  ]
+}
