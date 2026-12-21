@@ -271,7 +271,7 @@ const Dashboard = () => {
               </button>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
               <div
                 className="flex h-20 w-20 items-center justify-center rounded-full p-[7px]"
                 style={{

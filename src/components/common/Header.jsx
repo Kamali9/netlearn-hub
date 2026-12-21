@@ -1,12 +1,13 @@
 
 import { useState } from "react";
-import { Search, Bell, UserCircle, LogOut, X } from "lucide-react";
+import { Search, Bell, UserCircle, LogOut, X, Menu } from "lucide-react";
 import { useAdmin } from "../../context/useAdmin";
 
 const Header = ({
   title = "NetLearn Hub",
   description = "Welcome to your networking learning space",
   showSearch = true,
+  onMenuClick,
 }) => {
   const { isAdmin, login, logout } = useAdmin();
 
@@ -40,17 +41,27 @@ const Header = ({
 
   return (
     <>
-      <header className="flex h-20 items-center justify-between border-b border-border bg-card-bg px-8">
-        <div>
-          <h1 className="text-xl font-semibold text-heading">{title}</h1>
+      <header className="flex min-h-20 items-center justify-between border-b border-border bg-card-bg px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation"
+            className="shrink-0 rounded-lg p-2 text-heading hover:bg-app-bg lg:hidden"
+          >
+            <Menu size={22} />
+          </button>
+          <div className="min-w-0">
+          <h1 className="truncate text-base font-semibold text-heading sm:text-xl">{title}</h1>
           {description && (
-            <p className="mt-1 text-sm text-body">{description}</p>
+            <p className="mt-1 hidden truncate text-sm text-body sm:block">{description}</p>
           )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           {showSearch && (
-            <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
+            <div className="hidden items-center gap-2 rounded-lg border border-border px-3 py-2 md:flex">
               <Search size={18} className="text-muted" />
               <input
                 type="text"
@@ -76,7 +87,7 @@ const Header = ({
               className="flex cursor-pointer items-center gap-2 text-primary hover:text-primary-dark"
             >
               <UserCircle size={26} />
-              <span className="text-sm font-medium">Admin</span>
+              <span className="hidden text-sm font-medium sm:inline">Admin</span>
               <LogOut size={17} />
             </button>
           ) : (

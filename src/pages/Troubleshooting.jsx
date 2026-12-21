@@ -78,8 +78,8 @@ const Troubleshooting = () => {
       {(adminActions) => (
         <div className="mx-auto max-w-6xl space-y-6">
           <header className="rounded-2xl bg-primary p-6 text-white sm:p-8">
-            <div className="flex items-start gap-4">
-              <div className="rounded-xl bg-white/10 p-3">
+            <div className="flex items-start gap-3 sm:gap-4">
+              <div className="hidden shrink-0 rounded-xl bg-white/10 p-3 sm:block">
                 <Wrench size={26} />
               </div>
               <div>

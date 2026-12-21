@@ -494,7 +494,7 @@ export default function Networking() {
       </div>
 
       {/* Certification tabs */}
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         {["CCNA", "CCNP"].map((item) => (
           <button
             key={item}
@@ -614,7 +614,7 @@ export default function Networking() {
           )}
         </div>
 
-        <div className="h-[min(62vh,560px)] min-h-[300px] w-full">
+        <div className="h-[58vh] min-h-[360px] w-full sm:h-[min(62vh,560px)]">
           <ReactFlow
             key={`${certification}-${selectedTopic}`}
             nodes={nodes}

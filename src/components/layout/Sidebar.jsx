@@ -1,5 +1,6 @@
 
 import { NavLink } from "react-router-dom";
+import { X } from "lucide-react";
 import {
   LayoutDashboard,
   BookOpen,
@@ -19,15 +20,28 @@ const menuItems = [
   { name: "My Progress", path: "/progress", icon: ChartNoAxesColumnIncreasing },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ isOpen = false, onClose }) => {
   return (
-    <aside className="fixed left-0 top-0 flex h-screen w-64 flex-col bg-sidebar text-white">
+    <>
+      {isOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="fixed inset-0 z-[10002] bg-slate-950/50 lg:hidden"
+        />
+      )}
+      <aside
+        className={`fixed left-0 top-0 z-[10003] flex h-dvh w-64 flex-col bg-sidebar text-white transition-transform duration-200 lg:z-40 lg:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
 
       {/* Logo */}
       <div className="flex h-20 items-center gap-3 border-b border-sidebar-border px-5">
         <GraduationCap size={28} className="text-sidebar-muted" />
 
-        <div>
+        <div className="min-w-0 flex-1">
           <h3 className="text-base font-bold tracking-wide">
             NetLearn Hub
           </h3>
@@ -35,6 +49,14 @@ const Sidebar = () => {
             Learn. Practice. Grow.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close navigation"
+          className="rounded-lg p-2 text-sidebar-text hover:bg-sidebar-hover lg:hidden"
+        >
+          <X size={20} />
+        </button>
       </div>
 
       {/* Navigation */}
@@ -76,7 +98,8 @@ const Sidebar = () => {
           Version 1.0.0
         </p>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 };
 

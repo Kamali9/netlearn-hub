@@ -193,7 +193,7 @@ const Learning = () => {
             </p>
           </div>
 
-          <div className="flex rounded-lg bg-white/10 p-1">
+          <div className="grid w-full grid-cols-2 rounded-lg bg-white/10 p-1 sm:w-auto sm:flex">
             {["CCNA", "CCNP"]?.map((item) => (
               <button
                 key={item}
